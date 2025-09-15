@@ -44,14 +44,13 @@ const requiredDocs = [
 ];
 
 const tabs = [
-       { label: "Applicant List", to: "/applicant_list", icon: <ListAltIcon /> },
-        { label: "Applicant Form", to: "/admin_dashboard1", icon: <PersonIcon /> },
-        { label: "Documents Submitted", to: "/student_requirements", icon: <DescriptionIcon /> },
-        { label: "Entrance Examination Scores", to: "/applicant_scoring", icon: <SchoolIcon /> },
-        { label: "Qualifying / Interview Examination Scores", to: "/qualifying_exam_scores", icon: <FactCheckIcon /> },
-        { label: "College Approval", to: "/college_approval", icon: <CheckCircleIcon /> },
-        { label: "Medical Clearance", to: "/medical_clearance", icon: <LocalHospitalIcon /> },
-        { label: "Student Numbering", to: "/student_numbering", icon: <HowToRegIcon /> },
+    { label: "Applicant List", to: "/applicant_list", icon: <ListAltIcon /> },
+    { label: "Applicant Form", to: "/admin_dashboard1", icon: <PersonIcon /> },
+    { label: "Documents Submitted", to: "/student_requirements", icon: <DescriptionIcon /> },
+    { label: "Entrance Examination Scores", to: "/applicant_scoring", icon: <SchoolIcon /> },
+    { label: "Qualifying / Interview Examination Scores", to: "/qualifying_exam_scores", icon: <FactCheckIcon /> },
+    { label: "Medical Clearance", to: "/medical_clearance", icon: <LocalHospitalIcon /> },
+    { label: "Student Numbering", to: "/student_numbering", icon: <HowToRegIcon /> },
 ];
 
 const remarksOptions = [
@@ -412,35 +411,35 @@ const StudentRequirements = () => {
     }
   };
 
- const handleStatusChange = async (uploadId, remarkValue) => {
-  const remarks = remarksMap[uploadId] || "";
+  const handleStatusChange = async (uploadId, remarkValue) => {
+    const remarks = remarksMap[uploadId] || "";
 
-  try {
-    await axios.put(`http://localhost:5000/uploads/remarks/${uploadId}`, {
-      status: remarkValue,
-      remarks,
-      user_id: userID,
-    });
+    try {
+      await axios.put(`http://localhost:5000/uploads/remarks/${uploadId}`, {
+        status: remarkValue,
+        remarks,
+        user_id: userID,
+      });
 
-    // ✅ Optimistically update uploads state
-    setUploads((prev) =>
-      prev.map((u) =>
-        u.upload_id === uploadId
-          ? { ...u, status: parseInt(remarkValue, 10), remarks }
-          : u
-      )
-    );
+      // ✅ Optimistically update uploads state
+      setUploads((prev) =>
+        prev.map((u) =>
+          u.upload_id === uploadId
+            ? { ...u, status: parseInt(remarkValue, 10), remarks }
+            : u
+        )
+      );
 
-    setEditingRemarkId(null);
+      setEditingRemarkId(null);
 
-    // still fetch to keep in sync with backend
-    if (selectedPerson?.applicant_number) {
-      fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+      // still fetch to keep in sync with backend
+      if (selectedPerson?.applicant_number) {
+        fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+      }
+    } catch (err) {
+      console.error("Error updating Status:", err);
     }
-  } catch (err) {
-    console.error("Error updating Status:", err);
-  }
-};
+  };
 
 
   const handleUploadSubmit = async () => {
@@ -525,16 +524,16 @@ const StudentRequirements = () => {
       if (uploads.length === 0) return;
 
       try {
-   await Promise.all(
-  uploads
-    .filter(u => !u.file_path?.includes("VaccineCard")) // 🚫 skip vaccine docs
-    .map((upload) =>
-      axios.put(`http://localhost:5000/uploads/document-status/${upload.upload_id}`, {
-        document_status: newValue,
-        user_id: userID,
-      })
-    )
-);
+        await Promise.all(
+          uploads
+            .filter(u => !u.file_path?.includes("VaccineCard")) // 🚫 skip vaccine docs
+            .map((upload) =>
+              axios.put(`http://localhost:5000/uploads/document-status/${upload.upload_id}`, {
+                document_status: newValue,
+                user_id: userID,
+              })
+            )
+        );
 
         // 🔹 Emit socket event using a ref (not redefined every render)
         if (socketRef.current) {
@@ -812,7 +811,7 @@ const StudentRequirements = () => {
                 <Button
                   variant="contained"
                   sx={{ backgroundColor: '#1976d2', color: 'white' }}
-                  href={`http://localhost:5000/uploads/${uploaded.file_path}`} 
+                  href={`http://localhost:5000/uploads/${uploaded.file_path}`}
                   target="_blank"
                 >
                   Preview
@@ -839,7 +838,7 @@ const StudentRequirements = () => {
     );
   };
 
- // 🔒 Disable right-click
+  // 🔒 Disable right-click
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // 🔒 Block DevTools shortcuts + Ctrl+P silently

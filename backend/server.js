@@ -1196,6 +1196,9 @@ app.get("/api/upload_documents", async (req, res) => {
         pt.first_name,
         pt.middle_name,
         pt.last_name,
+        pt.profile_img,
+        pt.height,
+        pt.generalAverage1,
         pt.emailAddress,
         ant.applicant_number
       FROM person_table pt
@@ -1592,36 +1595,30 @@ app.get("/api/person_with_applicant/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    const [[person]] = await db.query(`
-      SELECT 
-        pt.person_id,
-        pt.first_name,
-        pt.last_name,
-        pt.middle_name,
-        pt.extension,
-        ant.applicant_number,
-        -- ✅ Get latest VaccineCard document_status from uploads
-        COALESCE(
-          (
-            SELECT ru.document_status
-            FROM requirement_uploads ru
-            WHERE ru.person_id = pt.person_id
-              AND (ru.file_path LIKE '%VaccineCard%' OR ru.original_name LIKE '%VaccineCard%')
-            ORDER BY ru.upload_id DESC
-            LIMIT 1
-          ),
-          'On process'
-        ) AS document_status
-      FROM person_table pt
-      JOIN applicant_numbering_table ant ON pt.person_id = ant.person_id
-      WHERE pt.person_id = ?
-    `, [id]);
+    // REPLACE the trimmed query with this:
+const [[person]] = await db.query(`
+  SELECT 
+    pt.*,
+    ant.applicant_number,
+    -- latest vaccine doc status (keeps your existing behavior)
+    COALESCE(
+      (
+        SELECT ru.document_status
+        FROM requirement_uploads ru
+        WHERE ru.person_id = pt.person_id
+          AND (ru.file_path LIKE '%VaccineCard%' OR ru.original_name LIKE '%VaccineCard%')
+        ORDER BY ru.upload_id DESC
+        LIMIT 1
+      ),
+      'On process'
+    ) AS document_status
+  FROM person_table pt
+  JOIN applicant_numbering_table ant ON pt.person_id = ant.person_id
+  WHERE pt.person_id = ?
+`, [id]);
 
-    if (!person) {
-      return res.status(404).json({ error: "Person not found" });
-    }
+res.json(person);
 
-    res.json(person);
   } catch (err) {
     console.error("Error fetching person_with_applicant:", err);
     res.status(500).json({ error: "Failed to fetch person" });
@@ -8354,27 +8351,8 @@ app.get('/api/person_with_applicant/:person_id', (req, res) => {
   });
 });
 
-// server.js - required route (example)
-app.get('/api/person_with_applicant/:person_id', (req, res) => {
-  const personId = req.params.person_id;
-  const sql = `
-    SELECT 
-      p.*,
-      an.applicant_number,
-      ps.qualifying_result   AS qualifying_exam_score,
-      ps.interview_result    AS qualifying_interview_score,
-      ps.exam_result         AS exam_score
-    FROM person_table p
-    LEFT JOIN applicant_numbering_table an ON an.person_id = p.person_id
-    LEFT JOIN person_status_table ps ON ps.person_id = p.person_id
-    WHERE p.person_id = ?
-    LIMIT 1
-  `;
-  db.query(sql, [personId], (err, results) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.json(results[0] || null);
-  });
-});
+
+
 
 // server.js
 app.get('/api/person_with_applicant/:id', (req, res) => {
