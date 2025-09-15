@@ -1,0 +1,32 @@
+--------------------------------------------------------------------------------------
+
+Frontend Page
+
+Applicant List
+Applicant List Admin
+Applicant Scoring
+Assign Schedule To Applicant
+Assign Schedule To Applicant Interview
+Dashboard 5
+Qualifying Exam Score
+Register
+Super Admin Applicant List
+Applicant Dashboard
+
+----------------------------------------------------------------------------------------
+
+server API
+
+/api/all-applicants
+/api/not-emailed-applicants
+/api/applicants-with-number
+/api/interview/not-emailed-applicants
+/api/check-conflict"
+/api/insert-schedule
+/api/person_with_applicant/:id
+
+----------------------------------------------------------------------------------------
+
+NOTE: If its not working, its recommended to use the whole server simply copy and paste it
+
+----------------------------------------------------------------------------------------
