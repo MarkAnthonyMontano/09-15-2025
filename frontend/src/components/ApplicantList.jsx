@@ -291,17 +291,17 @@ const ApplicantList = () => {
 
     useEffect(() => {
         axios
-          .get(`http://localhost:5000/active_school_year`)
-          .then((res) => {
-            if (res.data.length > 0) {
-              setSelectedSchoolYear(res.data[0].year_id);
-              setSelectedSchoolSemester(res.data[0].semester_id);
-            }
-          })
-          .catch((err) => console.error(err));
-    
+            .get(`http://localhost:5000/active_school_year`)
+            .then((res) => {
+                if (res.data.length > 0) {
+                    setSelectedSchoolYear(res.data[0].year_id);
+                    setSelectedSchoolSemester(res.data[0].semester_id);
+                }
+            })
+            .catch((err) => console.error(err));
+
     }, []);
-          
+
 
 
     const handleSchoolYearChange = (event) => {
@@ -412,7 +412,7 @@ const ApplicantList = () => {
             return 0;
         });
 
-    
+
 
     const [itemsPerPage, setItemsPerPage] = useState(100);
 
@@ -1395,7 +1395,7 @@ const ApplicantList = () => {
 
                                 {/* Applicant Name */}
                                 <TableCell
-                                    sx={{ textAlign: "left", border: "1px solid maroon",  color: "blue", cursor: "pointer" }}
+                                    sx={{ textAlign: "left", border: "1px solid maroon", color: "blue", cursor: "pointer" }}
                                     onClick={() => handleRowClick(person.person_id)}
                                 >
                                     {`${person.last_name}, ${person.first_name} ${person.middle_name ?? ""} ${person.extension ?? ""}`}
@@ -1431,7 +1431,7 @@ const ApplicantList = () => {
 
                                 {/* Status */}
                                 <TableCell sx={{ textAlign: "center", border: "1px solid maroon" }}>
-                                    {person.document_status}
+                                    {person.document_status || "On process"}
                                 </TableCell>
 
                                 {/* 📋 Missing Docs Button */}

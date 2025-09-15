@@ -1407,7 +1407,7 @@ const ApplicantList = () => {
 
                                 {/* Status */}
                                 <TableCell sx={{ textAlign: "center", border: "1px solid maroon" }}>
-                                    {person.document_status}
+                                    {person.document_status || "On process"}
                                 </TableCell>
 
                                 {/* 📋 Missing Docs Button */}

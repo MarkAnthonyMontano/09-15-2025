@@ -18,6 +18,7 @@ import {
     DialogTitle,
     DialogContent,
     Card,
+    InputLabel,
     DialogActions,
 } from '@mui/material';
 import { Search } from '@mui/icons-material';
@@ -40,13 +41,13 @@ const socket = io("http://localhost:5000");
 const StudentNumbering = () => {
 
     const tabs = [
-    { label: "Applicant List", to: "/applicant_list", icon: <ListAltIcon /> },
-    { label: "Applicant Form", to: "/admin_dashboard1", icon: <PersonIcon /> },
-    { label: "Documents Submitted", to: "/student_requirements", icon: <DescriptionIcon /> },
-    { label: "Entrance Examination Scores", to: "/applicant_scoring", icon: <SchoolIcon /> },
-    { label: "Qualifying / Interview Examination Scores", to: "/qualifying_exam_scores", icon: <FactCheckIcon /> },
-    { label: "Medical Clearance", to: "/medical_clearance", icon: <LocalHospitalIcon /> },
-    { label: "Student Numbering", to: "/student_numbering", icon: <HowToRegIcon /> },
+        { label: "Applicant List", to: "/applicant_list", icon: <ListAltIcon /> },
+        { label: "Applicant Form", to: "/admin_dashboard1", icon: <PersonIcon /> },
+        { label: "Documents Submitted", to: "/student_requirements", icon: <DescriptionIcon /> },
+        { label: "Entrance Examination Scores", to: "/applicant_scoring", icon: <SchoolIcon /> },
+        { label: "Qualifying / Interview Examination Scores", to: "/qualifying_exam_scores", icon: <FactCheckIcon /> },
+        { label: "Medical Clearance", to: "/medical_clearance", icon: <LocalHospitalIcon /> },
+        { label: "Student Numbering", to: "/student_numbering", icon: <HowToRegIcon /> },
     ];
 
     const location = useLocation();
@@ -65,6 +66,44 @@ const StudentNumbering = () => {
     const [authError, setAuthError] = useState("");
     const [authPassed, setAuthPassed] = useState(false);
     const [showAuthPassword, setShowAuthPassword] = useState(false);
+
+    const [curriculumOptions, setCurriculumOptions] = useState([]);
+    useEffect(() => {
+        axios
+            .get(`http://localhost:5000/get_school_year/`)
+            .then((res) => setSchoolYears(res.data))
+            .catch((err) => console.error(err));
+    }, [])
+
+    useEffect(() => {
+        axios
+            .get(`http://localhost:5000/get_school_semester/`)
+            .then((res) => setSchoolSemester(res.data))
+            .catch((err) => console.error(err));
+    }, [])
+
+    useEffect(() => {
+
+        axios
+            .get(`http://localhost:5000/active_school_year`)
+            .then((res) => {
+                if (res.data.length > 0) {
+                    setSelectedSchoolYear(res.data[0].year_id);
+                    setSelectedSchoolSemester(res.data[0].semester_id);
+                }
+            })
+            .catch((err) => console.error(err));
+
+    }, []);
+
+    const handleSchoolYearChange = (event) => {
+        setSelectedSchoolYear(event.target.value);
+    };
+
+    const handleSchoolSemesterChange = (event) => {
+        setSelectedSchoolSemester(event.target.value);
+    };
+
 
     const handleAuthSubmit = async () => {
         if (!authPassword) {
@@ -89,7 +128,7 @@ const StudentNumbering = () => {
         }
     };
 
-    const [activeStep, setActiveStep] = useState(7);
+    const [activeStep, setActiveStep] = useState(6);
     const [clickedSteps, setClickedSteps] = useState(Array(tabs.length).fill(false));
     const [explicitSelection, setExplicitSelection] = useState(false);
 
@@ -99,7 +138,6 @@ const StudentNumbering = () => {
     const [error, setError] = useState('');
     const [snack, setSnack] = useState({ open: false, message: '', severity: 'info' });
 
-    const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
 
     const [showPassword, setShowPassword] = useState(false);
@@ -109,20 +147,164 @@ const StudentNumbering = () => {
     const [password, setPassword] = useState("");
 
 
-    const itemsPerPage = 100; // 🔧 adjustable
+    const [itemsPerPage, setItemsPerPage] = useState(100);
 
-    // ✅ Filtering persons by search
-    const filteredPersons = persons.filter((p) =>
-        [p.first_name, p.middle_name, p.last_name, p.emailAddress, p.applicant_number]
-            .join(" ")
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase())
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchError, setSearchError] = useState("");
+
+    useEffect(() => {
+        const delayDebounce = setTimeout(async () => {
+            if (searchQuery.trim() === "") return;
+
+            try {
+                const res = await axios.get("http://localhost:5000/api/search-person", {
+                    params: { query: searchQuery }
+                });
+
+                setPerson(res.data); // ❌ don't do this
+            } catch (err) {
+                setSearchError("Applicant not found");
+            }
+        }, 500);
+        return () => clearTimeout(delayDebounce);
+    }, [searchQuery]);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+
+
+    const [sortBy, setSortBy] = useState("name");
+    const [sortOrder, setSortOrder] = useState("asc");
+    const [selectedDepartmentFilter, setSelectedDepartmentFilter] = useState("");
+    const [selectedProgramFilter, setSelectedProgramFilter] = useState("");
+    const [schoolYears, setSchoolYears] = useState([]);
+    const [semesters, setSchoolSemester] = useState([]);
+    const [selectedSchoolYear, setSelectedSchoolYear] = useState("");
+    const [selectedSchoolSemester, setSelectedSchoolSemester] = useState('');
+    const [selectedActiveSchoolYear, setSelectedActiveSchoolYear] = useState('');
+
+    const [department, setDepartment] = useState([]);
+    useEffect(() => {
+        axios.get("http://localhost:5000/api/applied_program")
+            .then(res => {
+                setAllCurriculums(res.data);
+                setCurriculumOptions(res.data);
+            });
+    }, []);
+
+
+    const [allCurriculums, setAllCurriculums] = useState([]);
+
+const filteredPersons = persons.filter((personData) => {
+    const query = searchQuery.toLowerCase();
+    const fullName = `${personData.first_name ?? ""} ${personData.middle_name ?? ""} ${personData.last_name ?? ""}`.toLowerCase();
+
+    const matchesApplicantID = personData.applicant_number?.toString().toLowerCase().includes(query);
+    const matchesName = fullName.includes(query);
+    const matchesEmail = personData.emailAddress?.toLowerCase().includes(query);
+
+    const programInfo = allCurriculums.find(
+        (opt) => opt.curriculum_id?.toString() === personData.program?.toString()
     );
 
-    // ✅ Pagination logic
-    const totalPages = Math.ceil(filteredPersons.length / itemsPerPage) || 1;
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const currentPersons = filteredPersons.slice(startIndex, startIndex + itemsPerPage);
+    const matchesDepartment =
+        !selectedDepartmentFilter || programInfo?.dprtmnt_name === selectedDepartmentFilter;
+
+    const matchesProgramFilter =
+        !selectedProgramFilter || programInfo?.program_code === selectedProgramFilter;
+
+    const applicantAppliedYear = new Date(personData.created_at).getFullYear();
+    const schoolYear = schoolYears.find((sy) => sy.year_id === selectedSchoolYear);
+
+    const matchesSchoolYear =
+        !selectedSchoolYear ||
+        !schoolYear ||
+        String(applicantAppliedYear) === String(schoolYear.current_year);
+
+    const matchesSemester =
+        !selectedSchoolSemester ||
+        !personData.middle_code ||
+        String(personData.middle_code) === String(selectedSchoolSemester);
+
+    return (
+        (matchesApplicantID || matchesName || matchesEmail) &&
+        matchesDepartment &&
+        matchesProgramFilter &&
+        matchesSchoolYear &&
+        matchesSemester
+    );
+});
+
+    const sortedPersons = [...filteredPersons].sort((a, b) => {
+        if (sortBy === "name") {
+            // ✅ sort by last name first, then first + middle
+            const nameA = `${a.last_name ?? ""} ${a.first_name ?? ""} ${a.middle_name ?? ""}`.toLowerCase();
+            const nameB = `${b.last_name ?? ""} ${b.first_name ?? ""} ${b.middle_name ?? ""}`.toLowerCase();
+            return sortOrder === "asc" ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+        }
+
+        if (sortBy === "id") {
+            const idA = a.applicant_number ?? "";
+            const idB = b.applicant_number ?? "";
+            return sortOrder === "asc" ? idA - idB : idB - idA;
+        }
+
+        if (sortBy === "email") {
+            const emailA = a.emailAddress?.toLowerCase() ?? "";
+            const emailB = b.emailAddress?.toLowerCase() ?? "";
+            return sortOrder === "asc" ? emailA.localeCompare(emailB) : emailB.localeCompare(emailA);
+        }
+
+        return 0;
+    });
+
+    // ✅ Step 3: Pagination (use sortedPersons instead of filteredPersons)
+    const totalPages = Math.ceil(sortedPersons.length / itemsPerPage);
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentPersons = sortedPersons.slice(indexOfFirstItem, indexOfLastItem);
+
+
+    useEffect(() => {
+        const fetchDepartments = async () => {
+            try {
+                const response = await axios.get("http://localhost:5000/api/departments"); // ✅ Update if needed
+                setDepartment(response.data);
+            } catch (error) {
+                console.error("Error fetching departments:", error);
+            }
+        };
+
+        fetchDepartments();
+    }, []);
+
+
+
+
+
+
+    const maxButtonsToShow = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxButtonsToShow / 2));
+    let endPage = Math.min(totalPages, startPage + maxButtonsToShow - 1);
+
+    if (endPage - startPage < maxButtonsToShow - 1) {
+        startPage = Math.max(1, endPage - maxButtonsToShow + 1);
+    }
+
+    const visiblePages = [];
+    for (let i = startPage; i <= endPage; i++) {
+        visiblePages.push(i);
+    }
+
+    useEffect(() => {
+        if (currentPage > totalPages) {
+            setCurrentPage(totalPages || 1);
+        }
+    }, [filteredPersons.length, totalPages]);
+
+
+
+    useEffect(() => {
+        fetchPersons();
+    }, []);
 
     const fetchPersons = async () => {
         try {
@@ -132,10 +314,6 @@ const StudentNumbering = () => {
             console.error(err);
         }
     };
-
-    useEffect(() => {
-        fetchPersons();
-    }, []);
 
     const handlePersonClick = (person) => {
         setSelectedPerson(person);
@@ -357,6 +535,142 @@ const StudentNumbering = () => {
             </Box>
             <br />
 
+            <TableContainer component={Paper} sx={{ width: '100%', border: "2px solid maroon", }}>
+                <Table>
+                    <TableHead sx={{ backgroundColor: '#6D2323' }}>
+                        <TableRow>
+                            <TableCell sx={{ color: 'white', textAlign: "Center" }}>Student Numbering Panel</TableCell>
+                        </TableRow>
+                    </TableHead>
+                </Table>
+            </TableContainer>
+            <TableContainer component={Paper} sx={{ width: '100%', border: "2px solid maroon", p: 2 }}>
+                <Box display="flex" justifyContent="space-between" flexWrap="wrap" rowGap={3} columnGap={5}>
+
+                    {/* LEFT COLUMN: Sorting & Status Filters */}
+                    <Box display="flex" flexDirection="column" gap={2}>
+
+                        {/* Sort By */}
+                        <Box display="flex" alignItems="center" gap={1}>
+                            <Typography fontSize={13} sx={{ minWidth: "10px" }}>Sort By:</Typography>
+                            <FormControl size="small" sx={{ width: "200px" }}>
+                                <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} displayEmpty>
+                                    <MenuItem value="">Select Field</MenuItem>
+                                    <MenuItem value="name">Applicant's Name</MenuItem>
+                                    <MenuItem value="id">Applicant ID</MenuItem>
+                                    <MenuItem value="email">Email Address</MenuItem>
+                                </Select>
+                            </FormControl>
+                            <Typography fontSize={13} sx={{ minWidth: "10px" }}>Sort Order:</Typography>
+                            <FormControl size="small" sx={{ width: "200px" }}>
+                                <Select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} displayEmpty>
+                                    <MenuItem value="">Select Order</MenuItem>
+                                    <MenuItem value="asc">Ascending</MenuItem>
+                                    <MenuItem value="desc">Descending</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Box>
+
+
+
+
+                    </Box>
+
+                    {/* MIDDLE COLUMN: SY & Semester */}
+                    <Box display="flex" flexDirection="column" gap={2}>
+                        <Box display="flex" alignItems="center" gap={1}>
+                            <Typography fontSize={13} sx={{ minWidth: "100px" }}>School Year:</Typography>
+                            <FormControl size="small" sx={{ width: "200px" }}>
+                                <InputLabel id="school-year-label">School Years</InputLabel>
+                                <Select
+                                    labelId="school-year-label"
+                                    value={selectedSchoolYear}
+                                    onChange={handleSchoolYearChange}
+                                    displayEmpty
+                                >
+                                    {schoolYears.length > 0 ? (
+                                        schoolYears.map((sy) => (
+                                            <MenuItem value={sy.year_id} key={sy.year_id}>
+                                                {sy.current_year} - {sy.next_year}
+                                            </MenuItem>
+                                        ))
+                                    ) : (
+                                        <MenuItem disabled>School Year is not found</MenuItem>
+                                    )}
+                                </Select>
+                            </FormControl>
+                        </Box>
+
+                        <Box display="flex" alignItems="center" gap={1}>
+                            <Typography fontSize={13} sx={{ minWidth: "100px" }}>Semester:</Typography>
+                            <FormControl size="small" sx={{ width: "200px" }}>
+                                <InputLabel id="semester-label">School Semester</InputLabel>
+                                <Select
+                                    labelId="semester-label"
+                                    value={selectedSchoolSemester}
+                                    onChange={handleSchoolSemesterChange}
+                                    displayEmpty
+                                >
+                                    {semesters.length > 0 ? (
+                                        semesters.map((sem) => (
+                                            <MenuItem value={sem.semester_id} key={sem.semester_id}>
+                                                {sem.semester_description}
+                                            </MenuItem>
+                                        ))
+                                    ) : (
+                                        <MenuItem disabled>School Semester is not found</MenuItem>
+                                    )}
+                                </Select>
+                            </FormControl>
+                        </Box>
+                    </Box>
+
+                    {/* RIGHT COLUMN: Department & Program */}
+                    <Box display="flex" flexDirection="column" gap={2}>
+                        <Box display="flex" alignItems="center" gap={1}>
+                            <Typography fontSize={13} sx={{ minWidth: "100px" }}>Department:</Typography>
+                            <FormControl size="small" sx={{ width: "400px" }}>
+                                <Select
+                                    value={selectedDepartmentFilter}
+                                    onChange={(e) => {
+                                        const selectedDept = e.target.value;
+                                        setSelectedDepartmentFilter(selectedDept);
+                                        handleDepartmentChange(selectedDept);
+                                    }}
+                                    displayEmpty
+                                >
+                                    <MenuItem value="">All Departments</MenuItem>
+                                    {department.map((dep) => (
+                                        <MenuItem key={dep.dprtmnt_id} value={dep.dprtmnt_name}>
+                                            {dep.dprtmnt_name} ({dep.dprtmnt_code})
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Box>
+
+                        <Box display="flex" alignItems="center" gap={1}>
+                            <Typography fontSize={13} sx={{ minWidth: "100px" }}>Program:</Typography>
+                            <FormControl size="small" sx={{ width: "350px" }}>
+                                <Select
+                                    value={selectedProgramFilter}
+                                    onChange={(e) => setSelectedProgramFilter(e.target.value)}
+                                    displayEmpty
+                                >
+                                    <MenuItem value="">All Programs</MenuItem>
+                                    {curriculumOptions.map((prog) => (
+                                        <MenuItem key={prog.curriculum_id} value={prog.program_code}>
+                                            {prog.program_code} - {prog.program_description}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+
+                        </Box>
+                    </Box>
+                </Box>
+            </TableContainer>
+
 
             <TableContainer component={Paper} sx={{ width: '100%' }}>
                 <Table size="small">
@@ -535,7 +849,7 @@ const StudentNumbering = () => {
             </TableContainer>
 
             {/* ✅ Applicant List */}
-            <Box sx={{ display: 'flex', gap: 4, mt: 2, border: "2px solid maroon", padding: "10px" }}>
+            <Box sx={{ display: 'flex', gap: 4, border: "2px solid maroon", padding: "10px" }}>
                 <Box flex={1}>
                     {currentPersons.length === 0 && <Typography>No matching students.</Typography>}
                     {currentPersons.map((person, index) => (

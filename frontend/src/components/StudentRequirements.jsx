@@ -30,6 +30,8 @@ import { useNavigate } from "react-router-dom";
 import FactCheckIcon from '@mui/icons-material/FactCheck';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { io } from "socket.io-client";
+import { Snackbar, Alert } from "@mui/material";
+
 
 const socket = io("http://localhost:5000");
 
@@ -44,13 +46,13 @@ const requiredDocs = [
 ];
 
 const tabs = [
-    { label: "Applicant List", to: "/applicant_list", icon: <ListAltIcon /> },
-    { label: "Applicant Form", to: "/admin_dashboard1", icon: <PersonIcon /> },
-    { label: "Documents Submitted", to: "/student_requirements", icon: <DescriptionIcon /> },
-    { label: "Entrance Examination Scores", to: "/applicant_scoring", icon: <SchoolIcon /> },
-    { label: "Qualifying / Interview Examination Scores", to: "/qualifying_exam_scores", icon: <FactCheckIcon /> },
-    { label: "Medical Clearance", to: "/medical_clearance", icon: <LocalHospitalIcon /> },
-    { label: "Student Numbering", to: "/student_numbering", icon: <HowToRegIcon /> },
+  { label: "Applicant List", to: "/applicant_list", icon: <ListAltIcon /> },
+  { label: "Applicant Form", to: "/admin_dashboard1", icon: <PersonIcon /> },
+  { label: "Documents Submitted", to: "/student_requirements", icon: <DescriptionIcon /> },
+  { label: "Entrance Examination Scores", to: "/applicant_scoring", icon: <SchoolIcon /> },
+  { label: "Qualifying / Interview Examination Scores", to: "/qualifying_exam_scores", icon: <FactCheckIcon /> },
+  { label: "Medical Clearance", to: "/medical_clearance", icon: <LocalHospitalIcon /> },
+  { label: "Student Numbering", to: "/student_numbering", icon: <HowToRegIcon /> },
 ];
 
 const remarksOptions = [
@@ -148,6 +150,17 @@ const StudentRequirements = () => {
   const [clickedSteps, setClickedSteps] = useState(Array(tabs.length).fill(false));
   const socketRef = useRef(null);
 
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success", // success | error | warning | info
+  });
+
+
+  const showSnackbar = (message, severity = "success") => {
+    setSnackbar({ open: true, message, severity });
+  };
+
   const [explicitSelection, setExplicitSelection] = useState(false);
 
   const fetchByPersonId = async (personID) => {
@@ -200,6 +213,9 @@ const StudentRequirements = () => {
   const [editingRemarkId, setEditingRemarkId] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [newRemarkMode, setNewRemarkMode] = useState({}); // { [upload_id]: true|false }
+
+
 
   useEffect(() => {
     // Load saved notifications from DB on first load
@@ -222,15 +238,6 @@ const StudentRequirements = () => {
     return () => socket.disconnect();
   }, []);
 
-
-  useEffect(() => {
-    if (editingRemarkId !== null) {
-      const stillEditing = uploads.find((u) => u.upload_id === editingRemarkId);
-      if (stillEditing?.remarks === remarksMap[editingRemarkId]) {
-        setEditingRemarkId(null); // reset only when new data matches
-      }
-    }
-  }, [uploads]);
 
 
 
@@ -332,7 +339,7 @@ const StudentRequirements = () => {
       const res = await axios.get(`http://localhost:5000/api/person_with_applicant/${personID}`);
       const safePerson = {
         ...res.data,
-        document_status: res.data.document_status || "On process",
+        document_status: res.data.document_status || "",
       };
       setPerson(safePerson);   // ✅ only update person
       // ❌ don't call setSelectedPerson here
@@ -362,7 +369,7 @@ const StudentRequirements = () => {
           generalAverage1: "",
           height: "",
           applyingAs: "",
-          document_status: "On Process",
+          document_status: "",
           last_name: "",
           first_name: "",
           middle_name: "",
@@ -392,7 +399,7 @@ const StudentRequirements = () => {
         generalAverage1: "",
         height: "",
         applyingAs: "",
-        document_status: "On Process",
+        document_status: "",
         last_name: "",
         first_name: "",
         middle_name: "",
@@ -465,14 +472,16 @@ const StudentRequirements = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      alert("✅ Upload successful!");
+      showSnackbar("✅ Upload successful!", "success");
+
       setSelectedFiles({});
       if (selectedPerson?.applicant_number) {
         fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
       }
     } catch (error) {
       console.error("Upload failed:", error);
-      alert("❌ Upload failed.");
+      showSnackbar("❌ Upload failed.", "error");
+
     }
   };
 
@@ -518,7 +527,7 @@ const StudentRequirements = () => {
     setPerson((prev) => ({ ...prev, [name]: value }));
 
     if (name === "document_status") {
-      const newValue = value || "On process"; // default if empty
+      const newValue = value || ""; // default if empty
       setPerson((prev) => ({ ...prev, document_status: newValue }));
 
       if (uploads.length === 0) return;
@@ -561,11 +570,10 @@ const StudentRequirements = () => {
   }, [selectedPerson]);
 
 
-
   const renderRow = (doc) => {
-    const uploaded = uploads.find((u) =>
-      u.description.toLowerCase().includes(doc.label.toLowerCase())
-    );
+  const uploaded = uploads.find((u) => u.short_label === doc.key);
+
+    const uploadId = uploaded?.upload_id;
 
     const buttonStyle = {
       minWidth: 120,
@@ -575,21 +583,20 @@ const StudentRequirements = () => {
       textTransform: 'none',
     };
 
-    const [newRemarkMode, setNewRemarkMode] = useState({}); // { [upload_id]: true|false }
-
-    const handleSaveRemarks = async (uploadId) => {
-      const newRemark = (remarksMap[uploadId] ?? "").trim();
+    // local save handler (rename to avoid shadowing top-level handler)
+    const handleSaveRowRemarks = async (id) => {
+      const newRemark = (remarksMap[id] ?? "").trim();
       if (!newRemark || newRemark === "__NEW__" || newRemark === "New Remarks") {
-        // do not save the trigger/empty
         setEditingRemarkId(null);
-        setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
+        setNewRemarkMode((prev) => ({ ...prev, [id]: false }));
         return;
       }
 
       try {
-        await axios.put(`http://localhost:5000/uploads/remarks/${uploadId}`, {
+        await axios.put(`http://localhost:5000/uploads/remarks/${id}`, {
           remarks: newRemark,
-          status: uploads.find((u) => u.upload_id === uploadId)?.status || "0",
+          status: uploads.find((u) => u.upload_id === id)?.status || "0",
+          user_id: userID,
         });
 
         if (selectedPerson?.applicant_number) {
@@ -599,7 +606,7 @@ const StudentRequirements = () => {
         console.error("Failed to save remarks:", err);
       } finally {
         setEditingRemarkId(null);
-        setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
+        setNewRemarkMode((prev) => ({ ...prev, [id]: false }));
       }
     };
 
@@ -609,92 +616,101 @@ const StudentRequirements = () => {
         <TableCell sx={{ fontWeight: 'bold', width: '20%', border: "1px solid maroon" }}>{doc.label}</TableCell>
 
         <TableCell sx={{ width: '20%', border: "1px solid maroon" }}>
-          {editingRemarkId === uploaded?.upload_id ? (
-            newRemarkMode[uploaded.upload_id] ? (
-              // === Free-text editor mode ===
+          {uploadId && editingRemarkId === uploadId ? (
+            newRemarkMode[uploadId] ? (
+              // free-text mode
               <TextField
                 size="small"
                 fullWidth
                 autoFocus
                 placeholder="Enter custom remark"
-                value={remarksMap[uploaded.upload_id] || ""}
+                value={remarksMap[uploadId] ?? ""}
                 onChange={(e) =>
-                  setRemarksMap((prev) => ({
-                    ...prev,
-                    [uploaded.upload_id]: e.target.value,
-                  }))
+                  setRemarksMap((prev) => ({ ...prev, [uploadId]: e.target.value }))
                 }
                 onBlur={async () => {
-                  const finalRemark = (remarksMap[uploaded.upload_id] || "").trim();
+                  const finalRemark = (remarksMap[uploadId] || "").trim();
                   if (finalRemark) {
-                    await handleSaveRemarks(uploaded.upload_id);
+                    await axios.put(`http://localhost:5000/uploads/remarks/${uploadId}`, {
+                      remarks: finalRemark,
+                      status: uploads.find((u) => u.upload_id === uploadId)?.status || "0",
+                      user_id: userID,
+                    });
+                    if (selectedPerson?.applicant_number) {
+                      await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+                    }
                   }
-                  setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: false }));
+                  setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
+                  setEditingRemarkId(null);
                 }}
                 onKeyDown={async (e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    const finalRemark = (remarksMap[uploaded.upload_id] || "").trim();
+                    const finalRemark = (remarksMap[uploadId] || "").trim();
                     if (finalRemark) {
-                      await handleSaveRemarks(uploaded.upload_id);
+                      await axios.put(`http://localhost:5000/uploads/remarks/${uploadId}`, {
+                        remarks: finalRemark,
+                        status: uploads.find((u) => u.upload_id === uploadId)?.status || "0",
+                        user_id: userID,
+                      });
+                      if (selectedPerson?.applicant_number) {
+                        await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+                      }
                     }
-                    setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: false }));
+                    setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
+                    setEditingRemarkId(null);
                   }
                 }}
               />
             ) : (
-              // === Predefined dropdown mode ===
+              // preset dropdown mode
               <TextField
                 select
                 size="small"
                 fullWidth
                 autoFocus
-                value={remarksMap[uploaded.upload_id] ?? uploaded?.remarks ?? ""}
+                value={remarksMap[uploadId] ?? uploaded?.remarks ?? ""}
                 onChange={async (e) => {
                   const value = e.target.value;
                   if (value === "__NEW__") {
-                    // Switch to text mode; don't store the marker
-                    setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: true }));
-                    // If there was a previous preset value, keep it until they type
-                    setRemarksMap((prev) => ({
-                      ...prev,
-                      [uploaded.upload_id]: (prev[uploaded.upload_id] ?? uploaded?.remarks ?? "")
-                    }));
+                    setNewRemarkMode((prev) => ({ ...prev, [uploadId]: true }));
                     return;
                   }
-                  // Normal preset value → save immediately
-                  setRemarksMap((prev) => ({ ...prev, [uploaded.upload_id]: value }));
-                  await handleSaveRemarks(uploaded.upload_id);
+                  setRemarksMap((prev) => ({ ...prev, [uploadId]: value }));
+                  await axios.put(`http://localhost:5000/uploads/remarks/${uploadId}`, {
+                    remarks: value, // ✅ use selected value directly
+                    status: uploads.find((u) => u.upload_id === uploadId)?.status || "0",
+                    user_id: userID,
+                  });
+                  if (selectedPerson?.applicant_number) {
+                    await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+                  }
+                  setEditingRemarkId(null);
                 }}
-                SelectProps={{
-                  MenuProps: { PaperProps: { style: { maxHeight: 200 } } },
-                }}
+                SelectProps={{ MenuProps: { PaperProps: { style: { maxHeight: 200 } } } }}
               >
-                <MenuItem value="">
-                  <em>Select Remarks</em>
-                </MenuItem>
+                <MenuItem value=""><em>Select Remarks</em></MenuItem>
                 {remarksOptions.map((option, index) => (
                   <MenuItem key={index} value={option}>
                     {option}
                   </MenuItem>
                 ))}
-                {/* Trigger for custom text */}
                 <MenuItem value="__NEW__">New Remarks</MenuItem>
               </TextField>
             )
           ) : (
-            // === Display mode ===
             <Box
               onClick={() => {
-                setEditingRemarkId(uploaded.upload_id);
-                setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: false }));
+                if (!uploadId) return;
+                setEditingRemarkId(uploadId);
+                setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
                 setRemarksMap((prev) => ({
                   ...prev,
-                  [uploaded.upload_id]: uploaded?.remarks || "",
+                  [uploadId]: uploaded?.remarks ?? ""
                 }));
               }}
               sx={{
-                cursor: "pointer",
+                cursor: uploadId ? "pointer" : "default",
                 fontStyle: uploaded?.remarks ? "normal" : "italic",
                 color: uploaded?.remarks ? "inherit" : "#888",
                 minHeight: "40px",
@@ -838,23 +854,6 @@ const StudentRequirements = () => {
     );
   };
 
-  // 🔒 Disable right-click
-  document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-  // 🔒 Block DevTools shortcuts + Ctrl+P silently
-  document.addEventListener('keydown', (e) => {
-    const isBlockedKey =
-      e.key === 'F12' || // DevTools
-      e.key === 'F11' || // Fullscreen
-      (e.ctrlKey && e.shiftKey && (e.key.toLowerCase() === 'i' || e.key.toLowerCase() === 'j')) || // Ctrl+Shift+I/J
-      (e.ctrlKey && e.key.toLowerCase() === 'u') || // Ctrl+U (View Source)
-      (e.ctrlKey && e.key.toLowerCase() === 'p');   // Ctrl+P (Print)
-
-    if (isBlockedKey) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  });
 
 
 
@@ -1366,6 +1365,20 @@ const StudentRequirements = () => {
             </Table>
           </TableContainer>
 
+          <Snackbar
+            open={snackbar.open}
+            autoHideDuration={3000}
+            onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+            anchorOrigin={{ vertical: "top", horizontal: "center" }}
+          >
+            <Alert
+              onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+              severity={snackbar.severity}
+              sx={{ width: "100%" }}
+            >
+              {snackbar.message}
+            </Alert>
+          </Snackbar>
 
         </>
 

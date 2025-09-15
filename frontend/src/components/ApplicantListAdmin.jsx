@@ -290,15 +290,15 @@ const ApplicantList = () => {
 
     useEffect(() => {
         axios
-          .get(`http://localhost:5000/active_school_year`)
-          .then((res) => {
-            if (res.data.length > 0) {
-              setSelectedSchoolYear(res.data[0].year_id);
-              setSelectedSchoolSemester(res.data[0].semester_id);
-            }
-          })
-          .catch((err) => console.error(err));
-    
+            .get(`http://localhost:5000/active_school_year`)
+            .then((res) => {
+                if (res.data.length > 0) {
+                    setSelectedSchoolYear(res.data[0].year_id);
+                    setSelectedSchoolSemester(res.data[0].semester_id);
+                }
+            })
+            .catch((err) => console.error(err));
+
     }, []);
 
     const handleSchoolYearChange = (event) => {
@@ -1352,7 +1352,7 @@ const ApplicantList = () => {
                                 {/* ✅ Submitted Checkbox */}
                                 <TableCell sx={{ textAlign: "center", border: "1px solid maroon" }}>
                                     <Checkbox
-                                     disabled
+                                        disabled
                                         checked={Number(person.submitted_documents) === 1}
                                         onChange={async (e) => {
                                             const checked = e.target.checked;
@@ -1385,7 +1385,7 @@ const ApplicantList = () => {
 
                                 {/* Applicant Number */}
                                 <TableCell
-                                    sx={{ textAlign: "center", border: "1px solid maroon",  color: "blue", cursor: "pointer", color:"blue" }}
+                                    sx={{ textAlign: "center", border: "1px solid maroon", color: "blue", cursor: "pointer", color: "blue" }}
                                     onClick={() => handleRowClick(person.person_id)}
                                 >
                                     {person.applicant_number ?? "N/A"}
@@ -1393,7 +1393,7 @@ const ApplicantList = () => {
 
                                 {/* Applicant Name */}
                                 <TableCell
-                                    sx={{ textAlign: "left", border: "1px solid maroon",  color: "blue", cursor: "pointer", color:"blue"  }}
+                                    sx={{ textAlign: "left", border: "1px solid maroon", color: "blue", cursor: "pointer", color: "blue" }}
                                     onClick={() => handleRowClick(person.person_id)}
                                 >
                                     {`${person.last_name}, ${person.first_name} ${person.middle_name ?? ""} ${person.extension ?? ""}`}
@@ -1429,8 +1429,9 @@ const ApplicantList = () => {
 
                                 {/* Status */}
                                 <TableCell sx={{ textAlign: "center", border: "1px solid maroon" }}>
-                                    {person.document_status}
+                                    {person.document_status || "On process"}
                                 </TableCell>
+
 
                                 {/* 📋 Missing Docs Button */}
                                 {/* 📋 Missing Docs Button */}
@@ -1473,7 +1474,7 @@ const ApplicantList = () => {
                                     ) : (
                                         <Box display="flex" justifyContent="center" gap={1}>
                                             <Button
-                                           disabled
+                                                disabled
                                                 variant="contained"
                                                 onClick={() => handleRegistrarStatusChange(person.person_id, 1)}
                                                 sx={{ backgroundColor: "green", color: "white" }}
@@ -1481,7 +1482,7 @@ const ApplicantList = () => {
                                                 Submitted
                                             </Button>
                                             <Button
-                                             disabled
+                                                disabled
                                                 variant="contained"
                                                 onClick={() => handleRegistrarStatusChange(person.person_id, 0)}
                                                 sx={{ backgroundColor: "red", color: "white" }}
@@ -1508,7 +1509,7 @@ const ApplicantList = () => {
                                         key={doc.key}
                                         control={
                                             <Checkbox
-                                             disabled
+                                                disabled
                                                 checked={selectedArray.includes(doc.key)}
                                                 onChange={(e) => {
                                                     const updated = e.target.checked

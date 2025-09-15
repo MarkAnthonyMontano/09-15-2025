@@ -775,6 +775,33 @@ app.put("/uploads/remarks/:upload_id", async (req, res) => {
   }
 });
 
+// ✅ Update remarks for a specific upload
+app.put("/uploads/remarks/:id", async (req, res) => {
+  const { id } = req.params;
+  const { remarks, status, user_id } = req.body;
+
+  if (!id) return res.status(400).json({ message: "Missing upload ID" });
+  if (!remarks) return res.status(400).json({ message: "Missing remarks" });
+  if (!user_id) return res.status(400).json({ message: "Missing user_id" });
+
+  try {
+    const [result] = await db.execute(
+      "UPDATE requirement_uploads SET remarks = ?, status = ?, user_id = ? WHERE upload_id = ?",
+      [remarks, status || 0, user_id, id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Upload not found" });
+    }
+
+    res.json({ message: "Remarks updated successfully" });
+  } catch (error) {
+    console.error("❌ Error updating remarks:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+
 
 // ✅ Manual override registrar_status by person_id
 app.put("/api/registrar-status/:person_id", async (req, res) => {
@@ -1591,39 +1618,39 @@ app.get("/api/applicants-with-number", async (req, res) => {
 
 // Get full person info + applicant_number
 // ✅ Person with applicant number + latest document_status
+// ✅ Person with applicant number + aggregated document_status
 app.get("/api/person_with_applicant/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    // REPLACE the trimmed query with this:
-const [[person]] = await db.query(`
-  SELECT 
-    pt.*,
-    ant.applicant_number,
-    -- latest vaccine doc status (keeps your existing behavior)
-    COALESCE(
-      (
-        SELECT ru.document_status
-        FROM requirement_uploads ru
-        WHERE ru.person_id = pt.person_id
-          AND (ru.file_path LIKE '%VaccineCard%' OR ru.original_name LIKE '%VaccineCard%')
-        ORDER BY ru.upload_id DESC
-        LIMIT 1
-      ),
-      'On process'
-    ) AS document_status
-  FROM person_table pt
-  JOIN applicant_numbering_table ant ON pt.person_id = ant.person_id
-  WHERE pt.person_id = ?
-`, [id]);
+    const [[person]] = await db.query(`
+      SELECT 
+        pt.*,
+        ant.applicant_number,
+        (
+          SELECT 
+            CASE
+              WHEN SUM(ru.document_status = 'Documents Verified & ECAT') > 0 THEN 'Documents Verified & ECAT'
+              WHEN SUM(ru.document_status = 'Disapproved') > 0 THEN 'Disapproved'
+              WHEN SUM(ru.document_status = 'Program Closed') > 0 THEN 'Program Closed'
+              ELSE 'On process'
+            END
+          FROM requirement_uploads ru
+          WHERE ru.person_id = pt.person_id
+        ) AS document_status
+      FROM person_table pt
+      JOIN applicant_numbering_table ant ON pt.person_id = ant.person_id
+      WHERE pt.person_id = ?
+    `, [id]);
 
-res.json(person);
+    res.json(person);
 
   } catch (err) {
-    console.error("Error fetching person_with_applicant:", err);
+    console.error("❌ Error fetching person_with_applicant:", err);
     res.status(500).json({ error: "Failed to fetch person" });
   }
 });
+
 
 
 
@@ -3939,7 +3966,7 @@ WHERE proctor LIKE ?
       );
 
       await db3.query(
-        `INSERT INTO person_table (last_name, first_name, middle_name, emailAddress) VALUES (?,?,?,?)`, [last_name, first_name, middle_name, emailAddress]
+        `INSERT INTO person_table (last_name, first_name, middle_name, emailAddress, created_at) VALUES (?,?,?,?, CURDATE())`, [last_name, first_name, middle_name, emailAddress]
       )
       // ✅ Insert or update login credentials
       const [existingUser] = await db3.query(`SELECT * FROM user_accounts WHERE person_id = ?`, [person_id]);
@@ -4006,6 +4033,8 @@ http://localhost:5173/login
       });
     }
   });
+
+
 });
 
 
@@ -6368,7 +6397,7 @@ app.post("/api/insert-schedule", async (req, res) => {
           AND TIME_TO_SEC(STR_TO_DATE(school_time_end, '%l:%i %p'))/60 = ?)
         )
     `;
-    
+
     const [timeResult] = await db3.query(checkTimeQuery, [
       day, school_year_id, prof_id, section_id, room_id,
       startMinutes, startMinutes, endMinutes, endMinutes,
@@ -8525,13 +8554,11 @@ app.get("/api/applied_program/:dprtmnt_id", async (req, res) => {
 });
 
 app.get("/api/person_data/:person_id/:role", async (req, res) => {
-
   try {
     const { person_id, role } = req.params;
-
     let userData;
 
-    if (role === "faculty" || role === "registrar") {
+    if (role === "registrar") {
       const [rows] = await db3.query(
         `SELECT 
            pt.person_id, 
@@ -8543,11 +8570,25 @@ app.get("/api/person_data/:person_id/:role", async (req, res) => {
          FROM prof_table AS pt
          INNER JOIN user_accounts AS ua 
            ON pt.person_id = ua.person_id
+         WHERE pt.person_id = ? AND ua.role = 'registrar'`,
+        [person_id]
+      );
+      userData = rows[0];
+    } else if (role === "faculty") {
+      const [rows] = await db3.query(
+        `SELECT 
+           pt.person_id, 
+           pt.profile_image, 
+           pt.fname, 
+           pt.lname, 
+           'faculty' AS role, 
+           pt.email
+         FROM prof_table AS pt
          WHERE pt.person_id = ?`,
         [person_id]
       );
       userData = rows[0];
-    } else if(role === "student") {
+    } else if (role === "student") {
       const [rows] = await db3.query(
         `SELECT 
            pt.person_id, 
@@ -8559,26 +8600,29 @@ app.get("/api/person_data/:person_id/:role", async (req, res) => {
          FROM person_table AS pt
          INNER JOIN user_accounts AS ua 
            ON pt.person_id = ua.person_id
-         WHERE pt.person_id = ?`,
+         WHERE pt.person_id = ? AND ua.role = 'student'`,
         [person_id]
       );
       userData = rows[0];
-    } else {
+    } else if (role === "applicant") {
       const [rows] = await db.query(
         `SELECT 
-           p.person_id, 
-           p.profile_img AS profile_image, 
-           p.first_name AS fname, 
-           p.last_name AS lname, 
-           ua.role, 
-           ua.email
-         FROM person_table AS p
-         INNER JOIN user_accounts AS ua 
-           ON p.person_id = ua.person_id
-         WHERE p.person_id = ?`,
-        [person_id]
+       p.person_id, 
+       p.profile_img AS profile_image, 
+       p.first_name AS fname, 
+       p.last_name AS lname, 
+       ua.role, 
+       ua.email
+     FROM person_table AS p
+     INNER JOIN user_accounts AS ua 
+       ON p.person_id = ua.person_id
+     WHERE p.person_id = ? AND ua.role = ?`,
+        [person_id, role]
       );
       userData = rows[0];
+
+    } else {
+      res.status(400).send({ message: "Error In getting Person Data" })
     }
 
     if (!userData) {
@@ -8650,6 +8694,52 @@ app.get("/api/interview_applicants/:applicantId", async (req, res) => {
   }
 });
 
+// 09/16/2025
+app.get("/api/student_number", async (req, res) => {
+  try {
+    const [rows] = await db3.execute(`
+      SELECT DISTINCT 
+        snt.student_number,
+        pst.campus, 
+        pst.last_name, 
+        pst.first_name, 
+        pst.middle_name, 
+        pgt.program_description, 
+        smt.semester_id,
+        smt.semester_description, 
+        smt.semester_code, 
+        pgt.program_code, 
+        pgt.program_id,
+        dpt.dprtmnt_id, 
+        dpt.dprtmnt_code, 
+        pst.created_at,
+        es.status,
+        es.en_remarks,
+        ylt.year_level_description 
+      FROM enrolled_subject AS es
+        INNER JOIN curriculum_table AS cmt ON es.curriculum_id = cmt.curriculum_id
+        INNER JOIN program_table AS pgt ON cmt.program_id = pgt.program_id
+        INNER JOIN year_table AS yrt ON cmt.year_id = yrt.year_id
+        INNER JOIN active_school_year_table AS sy ON es.active_school_year_id = sy.id
+        INNER JOIN semester_table AS smt ON sy.semester_id = smt.semester_id
+        INNER JOIN student_status_table AS sst ON es.student_number = sst.student_number
+        INNER JOIN year_level_table AS ylt ON sst.year_level_id = ylt.year_level_id
+        INNER JOIN student_numbering_table AS snt ON es.student_number = snt.student_number
+        INNER JOIN person_table AS pst ON snt.person_id = pst.person_id
+        INNER JOIN dprtmnt_curriculum_table AS dct ON cmt.curriculum_id = dct.curriculum_id
+        INNER JOIN dprtmnt_table AS dpt ON dct.dprtmnt_id = dpt.dprtmnt_id;
+    `,);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "No student data found" });
+    }
+
+    res.json(rows);
+  } catch (error) {
+    console.error("Error fetching curriculum data:", error);
+    res.status(500).json({ error: "Database error" });
+  }
+});
 
 http.listen(5000, () => {
   console.log("Server with Socket.IO running on port 5000");

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Sep 12, 2025 at 04:29 PM
+-- Generation Time: Sep 15, 2025 at 08:11 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -245,7 +245,9 @@ INSERT INTO `admission_exam` (`id`, `person_id`, `English`, `Science`, `Filipino
 (751, 198, 32, 50, 29, 23, 42, 35, 'markmontano522@gmail.com', '2025-09-12'),
 (752, 199, 35, 25, 28, 39, 43, 34, '1', '2025-09-11'),
 (753, 200, 37, 50, 36, 34, 50, 41, '1', '2025-09-11'),
-(2879, 307, 100, 90, 95, 100, 94, 96, 'markmontano522@gmail.com', '2025-09-11');
+(2879, 307, 100, 90, 95, 100, 94, 96, 'markmontano522@gmail.com', '2025-09-11'),
+(3101, 310, 10, 50, 10, 50, 10, 26, 'markmontano522@gmail.com', '2025-09-15'),
+(3106, 309, 100, 90, 100, 98, 100, 98, 'markmontano522@gmail.com', '2025-09-15');
 
 -- --------------------------------------------------------
 
@@ -464,41 +466,9 @@ INSERT INTO `applicant_numbering_table` (`applicant_number`, `person_id`) VALUES
 ('2025100199', 199),
 ('2025100200', 200),
 ('2025100201', 307),
-('2025100202', 308);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `college_approval`
---
-
-CREATE TABLE `college_approval` (
-  `id` int(11) NOT NULL,
-  `person_id` int(11) NOT NULL,
-  `english_percentage` decimal(5,2) DEFAULT 0.00,
-  `english_score` decimal(5,2) DEFAULT 0.00,
-  `science_percentage` decimal(5,2) DEFAULT 0.00,
-  `science_score` decimal(5,2) DEFAULT 0.00,
-  `filipino_percentage` decimal(5,2) DEFAULT 0.00,
-  `filipino_score` decimal(5,2) DEFAULT 0.00,
-  `math_percentage` decimal(5,2) DEFAULT 0.00,
-  `math_score` decimal(5,2) DEFAULT 0.00,
-  `abstract_percentage` decimal(5,2) DEFAULT 0.00,
-  `abstract_score` decimal(5,2) DEFAULT 0.00,
-  `percentage_score` decimal(5,2) DEFAULT 0.00,
-  `total` decimal(5,2) DEFAULT 0.00,
-  `status` varchar(50) DEFAULT 'On Process',
-  `custom_status` varchar(100) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `college_approval`
---
-
-INSERT INTO `college_approval` (`id`, `person_id`, `english_percentage`, `english_score`, `science_percentage`, `science_score`, `filipino_percentage`, `filipino_score`, `math_percentage`, `math_score`, `abstract_percentage`, `abstract_score`, `percentage_score`, `total`, `status`, `custom_status`, `created_at`, `updated_at`) VALUES
-(1, 1, 50.00, 20.00, 30.00, 100.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 80.00, 120.00, 'Documents Verified & ECAT', NULL, '2025-09-03 21:42:21', '2025-09-03 21:53:23');
+('2025100202', 308),
+('2025100203', 309),
+('2025100204', 310);
 
 -- --------------------------------------------------------
 
@@ -520,7 +490,7 @@ CREATE TABLE `email_templates` (
 --
 
 INSERT INTO `email_templates` (`template_id`, `sender_name`, `department_id`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'collegeofcomputingstudies@gmail.com', 7, 1, '2025-09-09 03:52:56', '2025-09-11 07:03:35'),
+(1, 'collegeofcomputingstudies@gmail.com', 5, 1, '2025-09-09 03:52:56', '2025-09-14 19:28:37'),
 (2, 'collegeofengineering@gmail.com', 1, 1, '2025-09-09 03:54:30', '2025-09-09 05:24:09');
 
 -- --------------------------------------------------------
@@ -567,7 +537,7 @@ CREATE TABLE `exam_applicants` (
 --
 
 INSERT INTO `exam_applicants` (`id`, `schedule_id`, `applicant_id`, `email_sent`) VALUES
-(1, NULL, '2025100001', 0),
+(1, 22, '2025100001', 1),
 (2, NULL, '2025100002', 0),
 (3, NULL, '2025100003', 0),
 (4, NULL, '2025100004', 0),
@@ -767,7 +737,9 @@ INSERT INTO `exam_applicants` (`id`, `schedule_id`, `applicant_id`, `email_sent`
 (198, NULL, '2025100198', 0),
 (199, NULL, '2025100199', 0),
 (200, NULL, '2025100200', 0),
-(319, 22, '2025100201', 1);
+(319, NULL, '2025100201', 0),
+(320, NULL, '2025100204', 0),
+(321, 22, '2025100203', 1);
 
 -- --------------------------------------------------------
 
@@ -799,66 +771,69 @@ CREATE TABLE `interview_applicants` (
   `id` int(11) NOT NULL,
   `schedule_id` int(11) DEFAULT NULL,
   `applicant_id` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `email_sent` tinyint(1) NOT NULL DEFAULT 0
+  `email_sent` tinyint(1) NOT NULL DEFAULT 0,
+  `status` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `interview_applicants`
 --
 
-INSERT INTO `interview_applicants` (`id`, `schedule_id`, `applicant_id`, `email_sent`) VALUES
-(1, 2, '2025100001', 1),
-(2, 1, '2025100002', 1),
-(3, NULL, '2025100003', 0),
-(4, 1, '2025100004', 1),
-(5, 1, '2025100005', 1),
-(6, 1, '2025100006', 1),
-(7, 1, '2025100007', 1),
-(8, 1, '2025100008', 1),
-(9, 1, '2025100009', 1),
-(10, 1, '2025100010', 1),
-(11, 1, '2025100011', 1),
-(12, NULL, '2025100012', 0),
-(13, 1, '2025100013', 1),
-(14, 1, '2025100014', 1),
-(15, 1, '2025100015', 1),
-(16, 1, '2025100016', 1),
-(17, 1, '2025100017', 1),
-(18, 1, '2025100018', 1),
-(19, 1, '2025100019', 1),
-(20, 1, '2025100020', 1),
-(21, NULL, '2025100021', 0),
-(22, NULL, '2025100022', 0),
-(23, 1, '2025100023', 1),
-(24, 1, '2025100024', 1),
-(25, 1, '2025100025', 1),
-(26, 1, '2025100026', 1),
-(27, 1, '2025100027', 1),
-(28, 1, '2025100028', 1),
-(29, NULL, '2025100029', 0),
-(30, NULL, '2025100030', 0),
-(31, 1, '2025100031', 1),
-(32, 1, '2025100032', 1),
-(33, NULL, '2025100033', 0),
-(34, 1, '2025100034', 1),
-(35, 2, '2025100035', 0),
-(36, 1, '2025100036', 1),
-(37, 1, '2025100037', 1),
-(38, 1, '2025100038', 1),
-(39, 1, '2025100039', 1),
-(40, 1, '2025100040', 1),
-(41, 1, '2025100041', 1),
-(42, 1, '2025100042', 1),
-(43, 1, '2025100043', 1),
-(44, 1, '2025100044', 1),
-(45, 1, '2025100045', 1),
-(46, 1, '2025100046', 1),
-(47, 1, '2025100047', 1),
-(48, 2, '2025100048', 0),
-(49, 1, '2025100049', 1),
-(50, 1, '2025100050', 1),
-(51, 3, '2025100201', 0),
-(52, NULL, '2025100202', 0);
+INSERT INTO `interview_applicants` (`id`, `schedule_id`, `applicant_id`, `email_sent`, `status`) VALUES
+(1, 2, '2025100001', 1, 'Accepted'),
+(2, 1, '2025100002', 1, NULL),
+(3, NULL, '2025100003', 0, NULL),
+(4, 1, '2025100004', 1, NULL),
+(5, 1, '2025100005', 1, NULL),
+(6, 1, '2025100006', 1, NULL),
+(7, 1, '2025100007', 1, NULL),
+(8, 1, '2025100008', 1, NULL),
+(9, 1, '2025100009', 1, NULL),
+(10, 1, '2025100010', 1, NULL),
+(11, 1, '2025100011', 1, NULL),
+(12, NULL, '2025100012', 0, NULL),
+(13, 1, '2025100013', 1, NULL),
+(14, 1, '2025100014', 1, NULL),
+(15, 1, '2025100015', 1, NULL),
+(16, 1, '2025100016', 1, NULL),
+(17, 1, '2025100017', 1, NULL),
+(18, 1, '2025100018', 1, NULL),
+(19, 1, '2025100019', 1, NULL),
+(20, 1, '2025100020', 1, NULL),
+(21, NULL, '2025100021', 0, NULL),
+(22, NULL, '2025100022', 0, NULL),
+(23, 1, '2025100023', 1, NULL),
+(24, 1, '2025100024', 1, NULL),
+(25, 1, '2025100025', 1, NULL),
+(26, 1, '2025100026', 1, NULL),
+(27, 1, '2025100027', 1, NULL),
+(28, 1, '2025100028', 1, NULL),
+(29, NULL, '2025100029', 0, NULL),
+(30, NULL, '2025100030', 0, NULL),
+(31, 1, '2025100031', 1, NULL),
+(32, 1, '2025100032', 1, NULL),
+(33, NULL, '2025100033', 0, NULL),
+(34, 1, '2025100034', 1, NULL),
+(35, 2, '2025100035', 0, NULL),
+(36, 1, '2025100036', 1, NULL),
+(37, 1, '2025100037', 1, NULL),
+(38, 1, '2025100038', 1, NULL),
+(39, 1, '2025100039', 1, NULL),
+(40, 1, '2025100040', 1, NULL),
+(41, 1, '2025100041', 1, NULL),
+(42, 1, '2025100042', 1, NULL),
+(43, 1, '2025100043', 1, NULL),
+(44, 1, '2025100044', 1, NULL),
+(45, 1, '2025100045', 1, NULL),
+(46, 1, '2025100046', 1, NULL),
+(47, 1, '2025100047', 1, NULL),
+(48, 2, '2025100048', 0, NULL),
+(49, 1, '2025100049', 1, NULL),
+(50, 1, '2025100050', 1, NULL),
+(51, 3, '2025100201', 0, NULL),
+(52, NULL, '2025100202', 0, NULL),
+(53, 3, '2025100203', 1, 'Accepted'),
+(54, NULL, '2025100204', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -1009,7 +984,64 @@ INSERT INTO `notifications` (`id`, `type`, `message`, `applicant_number`, `times
 (134, 'update', '✏️ Updated document status (Applicant #2025100201 - Montano, Mark Anthony P.)', '2025100201', '2025-09-11 14:53:39'),
 (135, 'update', '✏️ Updated document status (Applicant #2025100201 - Montano, Mark Anthony P.)', '2025100201', '2025-09-11 14:53:40'),
 (136, 'update', '✏️ Updated document status (Applicant #2025100201 - Montano, Mark Anthony P.)', '2025100201', '2025-09-11 14:53:41'),
-(137, 'update', '✏️ Updated document status (Applicant #2025100002 - Emily, Johnson G.)', '2025100002', '2025-09-11 16:27:04');
+(137, 'update', '✏️ Updated document status (Applicant #2025100002 - Emily, Johnson G.)', '2025100002', '2025-09-11 16:27:04'),
+(138, 'submit', '✅ Applicant #2025100203 - Ciruela, Genny D. submitted their form.', '2025100203', '2025-09-14 19:39:17'),
+(139, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:41:07'),
+(140, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:41:07'),
+(141, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:41:07'),
+(142, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:41:09'),
+(143, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:47:38'),
+(144, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:47:39'),
+(145, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:47:40'),
+(146, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 19:47:40'),
+(147, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 20:51:57'),
+(148, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 20:51:58'),
+(149, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 20:51:59'),
+(150, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-14 20:52:01'),
+(151, 'submit', '✅ Applicant #2025100204 - San Jose, Dhani J. submitted their form.', '2025100204', '2025-09-15 01:37:46'),
+(152, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 01:38:38'),
+(153, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 01:38:40'),
+(154, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 01:38:40'),
+(155, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 01:38:42'),
+(156, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:13:04'),
+(157, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:13:05'),
+(158, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:13:06'),
+(159, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:13:06'),
+(160, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:21:55'),
+(161, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:21:57'),
+(162, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:21:57'),
+(163, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:21:58'),
+(164, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:26:22'),
+(165, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:26:23'),
+(166, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:26:24'),
+(167, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:26:24'),
+(168, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:28:24'),
+(169, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:28:25'),
+(170, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:28:26'),
+(171, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 02:28:27'),
+(172, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 03:25:50'),
+(173, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 03:25:50'),
+(174, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 03:25:51'),
+(175, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-15 03:25:52'),
+(176, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-15 23:31:23'),
+(177, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-15 23:50:41'),
+(178, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-15 23:50:46'),
+(179, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-15 23:50:49'),
+(180, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-15 23:50:53'),
+(181, 'update', '✏️ Updated document status (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-15 23:51:05'),
+(182, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-16 00:06:54'),
+(183, 'update', '✏️ Updated document status (Applicant #2025100204 - San Jose, Dhani J.)', '2025100204', '2025-09-16 00:06:57'),
+(184, 'upload', '📥 Uploaded new document by Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.', '2025100061', '2025-09-16 01:04:02'),
+(185, 'upload', '📥 Uploaded new document by Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.', '2025100061', '2025-09-16 01:16:34'),
+(186, 'update', '✏️ Updated document status (Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.)', '2025100061', '2025-09-16 01:25:59'),
+(187, 'update', '✏️ Updated document status (Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.)', '2025100061', '2025-09-16 01:26:01'),
+(188, 'upload', '📥 Uploaded new document by Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.', '2025100061', '2025-09-16 01:26:34'),
+(189, 'upload', '📥 Uploaded new document by Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.', '2025100061', '2025-09-16 01:26:48'),
+(190, 'update', '✏️ Updated document status (Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.)', '2025100061', '2025-09-16 01:26:51'),
+(191, 'update', '✏️ Updated document status (Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.)', '2025100061', '2025-09-16 01:26:51'),
+(192, 'upload', '📥 Uploaded new document by Applicant #2025100061 - De La Cruz, Lloyd Cedrick P.', '2025100061', '2025-09-16 01:27:56'),
+(193, 'delete', '🗑️ Deleted document (Applicant #2025100203 - Ciruela, Genny D.)', '2025100203', '2025-09-16 01:29:34'),
+(194, 'upload', '📥 Uploaded new document by Applicant #2025100203 - Ciruela, Genny D.', '2025100203', '2025-09-16 01:29:48');
 
 -- --------------------------------------------------------
 
@@ -1022,7 +1054,7 @@ CREATE TABLE `person_status_table` (
   `person_id` int(11) NOT NULL,
   `applicant_id` bigint(20) NOT NULL,
   `exam_status` tinyint(4) DEFAULT 0,
-  `interview_status` int(11) DEFAULT NULL,
+  `interview_status` int(11) DEFAULT 0,
   `requirements` tinyint(4) DEFAULT 0,
   `residency` tinyint(4) DEFAULT 0,
   `student_registration_status` tinyint(4) DEFAULT 0,
@@ -1037,7 +1069,7 @@ CREATE TABLE `person_status_table` (
 --
 
 INSERT INTO `person_status_table` (`id`, `person_id`, `applicant_id`, `exam_status`, `interview_status`, `requirements`, `residency`, `student_registration_status`, `exam_result`, `hs_ave`, `qualifying_result`, `interview_result`) VALUES
-(1, 1, 2025100001, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(1, 1, 2025100001, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 (2, 2, 2025100002, NULL, 1, 1, NULL, NULL, 90, NULL, 91, 89),
 (3, 3, 2025100003, NULL, NULL, NULL, NULL, NULL, 87, NULL, 90, 83),
 (4, 4, 2025100004, 1, 1, NULL, NULL, NULL, 92, NULL, 94, 90),
@@ -1238,7 +1270,9 @@ INSERT INTO `person_status_table` (`id`, `person_id`, `applicant_id`, `exam_stat
 (199, 199, 2025100199, NULL, NULL, NULL, NULL, NULL, 90, NULL, 85, 95),
 (200, 200, 2025100200, 1, NULL, NULL, NULL, NULL, 89, NULL, 94, 84),
 (1402, 307, 2025100201, 1, 1, 0, 0, 0, NULL, 0, NULL, NULL),
-(1603, 308, 2025100202, 0, NULL, 0, 0, 0, 0, 0, 0, 0);
+(1603, 308, 2025100202, 0, NULL, 0, 0, 0, 0, 0, 0, 0),
+(1604, 309, 2025100203, 1, 1, 1, 0, 0, 98, 0, 100, 95),
+(1605, 310, 2025100204, 1, NULL, 1, 0, 0, 75, 0, 100, 50);
 
 -- --------------------------------------------------------
 
@@ -1402,7 +1436,7 @@ CREATE TABLE `person_table` (
 --
 
 INSERT INTO `person_table` (`person_id`, `profile_img`, `campus`, `academicProgram`, `classifiedAs`, `applyingAs`, `program`, `program2`, `program3`, `yearLevel`, `last_name`, `first_name`, `middle_name`, `extension`, `nickname`, `height`, `weight`, `lrnNumber`, `nolrnNumber`, `gender`, `pwdMember`, `pwdType`, `pwdId`, `birthOfDate`, `age`, `birthPlace`, `languageDialectSpoken`, `citizenship`, `religion`, `civilStatus`, `tribeEthnicGroup`, `cellphoneNumber`, `emailAddress`, `presentStreet`, `presentBarangay`, `presentZipCode`, `presentRegion`, `presentProvince`, `presentMunicipality`, `presentDswdHouseholdNumber`, `sameAsPresentAddress`, `permanentStreet`, `permanentBarangay`, `permanentZipCode`, `permanentRegion`, `permanentProvince`, `permanentMunicipality`, `permanentDswdHouseholdNumber`, `solo_parent`, `father_deceased`, `father_family_name`, `father_given_name`, `father_middle_name`, `father_ext`, `father_nickname`, `father_education`, `father_education_level`, `father_last_school`, `father_course`, `father_year_graduated`, `father_school_address`, `father_contact`, `father_occupation`, `father_employer`, `father_income`, `father_email`, `mother_deceased`, `mother_family_name`, `mother_given_name`, `mother_middle_name`, `mother_ext`, `mother_nickname`, `mother_education`, `mother_education_level`, `mother_last_school`, `mother_course`, `mother_year_graduated`, `mother_school_address`, `mother_contact`, `mother_occupation`, `mother_employer`, `mother_income`, `mother_email`, `guardian`, `guardian_family_name`, `guardian_given_name`, `guardian_middle_name`, `guardian_ext`, `guardian_nickname`, `guardian_address`, `guardian_contact`, `guardian_email`, `annual_income`, `schoolLevel`, `schoolLastAttended`, `schoolAddress`, `courseProgram`, `honor`, `generalAverage`, `yearGraduated`, `schoolLevel1`, `schoolLastAttended1`, `schoolAddress1`, `courseProgram1`, `honor1`, `generalAverage1`, `yearGraduated1`, `strand`, `cough`, `colds`, `fever`, `asthma`, `faintingSpells`, `heartDisease`, `tuberculosis`, `frequentHeadaches`, `hernia`, `chronicCough`, `headNeckInjury`, `hiv`, `highBloodPressure`, `diabetesMellitus`, `allergies`, `cancer`, `smokingCigarette`, `alcoholDrinking`, `hospitalized`, `hospitalizationDetails`, `medications`, `hadCovid`, `covidDate`, `vaccine1Brand`, `vaccine1Date`, `vaccine2Brand`, `vaccine2Date`, `booster1Brand`, `booster1Date`, `booster2Brand`, `booster2Date`, `chestXray`, `cbc`, `urinalysis`, `otherworkups`, `symptomsToday`, `remarks`, `termsOfAgreement`, `created_at`, `current_step`) VALUES
-(1, '2025100001_1by1_2025.jpg', 1, 'Undergraduate', 'Freshman (First Year)', 'Senior High School Graduate', '1', '11', '14', 'First Year', 'Montaño', 'Mark Anthony', 'Placido', '', 'Johnny', '5\'11', '65kg', '', 0, 0, 0, '', '', '2003-06-20', 21, 'Manila, Philippines', 'Tagalog, English', 'FILIPINO', 'Born Again', 'Single', 'Agta', '09171234567999999', 'markmontano999@gmail.com', '19 G Dona Yayang Street ', 'Libis', '1000', 'National Capital Region (NCR)', 'Metro Manila, Second District', 'Quezon City', 'DSWD123456', 0, '19 G Dona Yayang Street ', 'Libis', '1000', 'National Capital Region (NCR)', 'Metro Manila, Second District', 'Quezon City', 'DSWD123456', 0, 0, 'Doe Sr.', 'Jonathan', 'Smiths', 'III', 'Jon', 1, '', '', '', '', '', '09181234567', 'Engineer', 'ABC Corp', '50000', 'jon.doe@abc.com', 0, 'Jane', 'Mary', 'Anne', '', 'Janey', 1, '', '', '', '', '', '09221234567', 'Accountant', 'XYZ Corp', '100000', 'jane.doe@xyz.com', 'StepFather', 'Parker', 'Ben', 'Jose', 'IV', 'Benny', '789 Recto Av', '09192233445', '', '135,000 to 250,000', 'Senior High School', 'CGEAHS', 'Pasig City', 'STEM', 'With Honors', 92.50, 2022, 'Senior High School', 'CGEAHS', 'Rizal High School', 'Rizal High School', '0', 66.00, 0, 'Information and Communications Technology (ICT)', 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 'Wala ngani', 'Vitamins C', 1, '2022-02-11', 'Pfizer', '2022-03-14', 'Pfizer', '2022-04-13', 'Moderna', '2022-07-14', 'Pfizer', '2023-01-14', 'Normal', 'Normal', 'Normal', 'Normal', 1, 'Fit to enroll', 1, '2024-11-08', 1),
+(1, '2025100001_1by1_2025.jpg', 1, 'Undergraduate', 'Freshman (First Year)', 'Senior High School Graduate', '1', '11', '14', 'First Year', 'Montaño', 'Mark Anthony', 'Placido', '', 'Johnny', '5\'11', '65kg', '', 0, 0, 0, '', '', '2003-06-20', 21, 'Manila, Philippines', 'Tagalog, English', 'FILIPINO', 'Born Again', 'Single', 'Agta', '09171234567999999', 'markmontano999@gmail.com', '19 G Dona Yayang Street ', 'Libis', '1000', 'National Capital Region (NCR)', 'Metro Manila, Second District', 'Quezon City', 'DSWD123456', 0, '19 G Dona Yayang Street ', 'Libis', '1000', 'National Capital Region (NCR)', 'Metro Manila, Second District', 'Quezon City', 'DSWD123456', 0, 0, 'Doe Sr.', 'Jonathan', 'Smiths', 'III', 'Jon', 1, '', '', '', '', '', '09181234567', 'Engineer', 'ABC Corp', '50000', 'jon.doe@abc.com', 0, 'Jane', 'Mary', 'Anne', '', 'Janey', 1, '', '', '', '', '', '09221234567', 'Accountant', 'XYZ Corp', '100000', 'jane.doe@xyz.com', 'StepFather', 'Parker', 'Ben', 'Jose', 'IV', 'Benny', '789 Recto Av', '09192233445', '', '135,000 to 250,000', 'Senior High School', 'CGEAHS', 'Pasig City', 'STEM', 'With Honors', 92.50, 2022, 'Senior High School', 'CGEAHS', 'Rizal High School', 'Rizal High School', '0', 66.00, 0, 'Information and Communications Technology (ICT)', 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 'Wala ngani', 'Vitamins C', 1, '2022-02-11', 'Pfizer', '2022-03-14', 'Pfizer', '2022-04-13', 'Moderna', '2022-07-14', 'Pfizer', '2023-01-14', 'Normal', 'Normal', 'Normal', 'Normal', 1, 'Fit to enroll', 1, '2025-11-08', 1),
 (2, '3_1by1_2025.jpg', 1, 'Techvoc', 'Freshman (First Year)', 'Senior High School Graduate', '38', '4', '3', 'Second  Year', 'Emily', 'Johnson', 'Grace', '', 'MARK', '5\'11', '65', '123456789012', 0, 0, 0, '', '', '2003-06-26', 21, 'Manila, Philippines', 'Tagalog, English', 'ALGERIAN', 'Iglesia Ni Cristo', 'Single', 'Cebuano', '09953242510', 'emily.johnson2@example.com', '19 G Dona yayang Street Libis', 'Pag-asa', '4100', 'National Capital Region (NCR)', 'Metro Manila, Second District', 'City Of Mandaluyong', 'DSWD123456', 0, '19 G Dona yayang Street Libis', 'Malipayon', '4100', 'Region X (Northern Mindanao)', 'Bukidnon', 'Pangantucan', 'DSWD123456', 0, 0, '', '', '', '', '', 0, '', '', '', '', '', '', '', '', '', '', 0, '', '', '', '', '', 0, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'fgdsgfasftrasf', '', '', '', 0.00, 0, '', '', '', '', '', 83.00, 0, '', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, '', '', '', '', '', '', '', '', '', '', '', '', '', 0, '', 0, '2024-12-10', 1),
 (60, NULL, 0, NULL, NULL, NULL, '31', NULL, NULL, NULL, 'Bell', 'Evelyn', 'Faith', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'evelyn.bell60@example.com', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 63.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2024-08-09', 1),
 (59, NULL, 0, NULL, NULL, NULL, '5', NULL, NULL, NULL, 'Morgan', 'Levi', 'Anne', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'levi.morgan59@example.com', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 99.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2023-04-12', 1),
@@ -1607,6 +1641,9 @@ INSERT INTO `person_table` (`person_id`, `profile_img`, `campus`, `academicProgr
 (200, NULL, 0, NULL, NULL, NULL, '42', '14', '53', NULL, 'Cruz', 'Elena', 'Navarro', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'person200@example.com', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 46.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2021-01-17', 1),
 (307, '2025100201_1by1_2025.png', 0, 'Undergraduate', 'Freshman (First Year)', 'Senior High School Graduate', '29', '15', '14', 'First Year', 'Montano', 'Mark Anthony', 'Placido', '', 'Mark', '5\'11', '65kg', '1234567890', 0, 0, 0, '', '', '2025-09-11', 21, 'Manila, Philippines', 'Tagalog, English', 'FILIPINO', 'Catholic', 'Single', 'None', '+639953242510', 'montano.ma.bsinfotech@gmail.com', '19 G Dona yayang Street Libis', 'Barangay 10', '4100', 'National Capital Region (NCR)', 'Metro Manila, Fourth District', 'Pasay City', 'DSWD123456', 0, '19 G Dona yayang Street Libis', 'Barangay 10', '4100', 'National Capital Region (NCR)', 'Metro Manila, Fourth District', 'Pasay City', 'DSWD123456', 1, 1, '', '', '', '', '', 0, '', '', '', '', '', '', '', '', '', '', 0, 'Montano', 'Antonia', 'Placido', '', 'Janey', 1, '', '', '', '', '', '09221234567', 'Accountant', 'XYZ Corp', '100000', 'montano.ma.bsinfotech@gmail.com', 'Mother', 'Montano', 'Antonia', 'Placido', '', 'Janey', '19 G Dona yayang Street Libis', '09953242510', 'montano.ma.bsinfotech@gmail.com', '80,000 to 135,000', 'High School/Junior High School', 'Rizal High School', 'Pasig City', 'STEM', 'With Honors', 90.00, 2022, 'Senior High School', 'Rizal High School', 'Rizal High School', 'Rizal High School', 'with Honors', 90.00, 2022, 'Science, Technology, Engineering, and Mathematics (STEM)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, '', '', '', '', '', '', '', '', '', '', '', '', '', 0, '', 1, '11/09/2025', 1),
 (308, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1);
+INSERT INTO `person_table` (`person_id`, `profile_img`, `campus`, `academicProgram`, `classifiedAs`, `applyingAs`, `program`, `program2`, `program3`, `yearLevel`, `last_name`, `first_name`, `middle_name`, `extension`, `nickname`, `height`, `weight`, `lrnNumber`, `nolrnNumber`, `gender`, `pwdMember`, `pwdType`, `pwdId`, `birthOfDate`, `age`, `birthPlace`, `languageDialectSpoken`, `citizenship`, `religion`, `civilStatus`, `tribeEthnicGroup`, `cellphoneNumber`, `emailAddress`, `presentStreet`, `presentBarangay`, `presentZipCode`, `presentRegion`, `presentProvince`, `presentMunicipality`, `presentDswdHouseholdNumber`, `sameAsPresentAddress`, `permanentStreet`, `permanentBarangay`, `permanentZipCode`, `permanentRegion`, `permanentProvince`, `permanentMunicipality`, `permanentDswdHouseholdNumber`, `solo_parent`, `father_deceased`, `father_family_name`, `father_given_name`, `father_middle_name`, `father_ext`, `father_nickname`, `father_education`, `father_education_level`, `father_last_school`, `father_course`, `father_year_graduated`, `father_school_address`, `father_contact`, `father_occupation`, `father_employer`, `father_income`, `father_email`, `mother_deceased`, `mother_family_name`, `mother_given_name`, `mother_middle_name`, `mother_ext`, `mother_nickname`, `mother_education`, `mother_education_level`, `mother_last_school`, `mother_course`, `mother_year_graduated`, `mother_school_address`, `mother_contact`, `mother_occupation`, `mother_employer`, `mother_income`, `mother_email`, `guardian`, `guardian_family_name`, `guardian_given_name`, `guardian_middle_name`, `guardian_ext`, `guardian_nickname`, `guardian_address`, `guardian_contact`, `guardian_email`, `annual_income`, `schoolLevel`, `schoolLastAttended`, `schoolAddress`, `courseProgram`, `honor`, `generalAverage`, `yearGraduated`, `schoolLevel1`, `schoolLastAttended1`, `schoolAddress1`, `courseProgram1`, `honor1`, `generalAverage1`, `yearGraduated1`, `strand`, `cough`, `colds`, `fever`, `asthma`, `faintingSpells`, `heartDisease`, `tuberculosis`, `frequentHeadaches`, `hernia`, `chronicCough`, `headNeckInjury`, `hiv`, `highBloodPressure`, `diabetesMellitus`, `allergies`, `cancer`, `smokingCigarette`, `alcoholDrinking`, `hospitalized`, `hospitalizationDetails`, `medications`, `hadCovid`, `covidDate`, `vaccine1Brand`, `vaccine1Date`, `vaccine2Brand`, `vaccine2Date`, `booster1Brand`, `booster1Date`, `booster2Brand`, `booster2Date`, `chestXray`, `cbc`, `urinalysis`, `otherworkups`, `symptomsToday`, `remarks`, `termsOfAgreement`, `created_at`, `current_step`) VALUES
+(309, '2025100203_1by1_2025.jpg', 0, 'Graduate', 'Transferee', 'Senior High School Graduate', '15', '24', '19', 'Fourth Year', 'Ciruela', 'Genny', 'D.', '', 'Gen', '150', '54', '1234567890', 0, 0, 0, '', '', '2000-06-25', 22, 'Manila, Philippines', 'Tagalog, English', 'COSTA RICAN', 'Protestant', 'Single', 'Batak', '+639953242510', 'montano.ma.bsinfotech@gmail.com', '19 G Dona yayang Street Libis', 'Poblacion West', '4100', 'Region VII (Central Visayas)', 'Bohol', 'Garcia Hernandez', 'DSWD123456', 0, '19 G Dona yayang Street Libis', 'Poblacion West', '4100', 'Region VII (Central Visayas)', 'Bohol', 'Garcia Hernandez', 'DSWD123456', 0, 1, '', '', '', '', '', 0, '', '', '', '', '', '', '', '', '', '', 1, '', '', '', '', '', 0, '', '', '', '', '', '', '', '', '', '', 'Brother/Sister', 'Montano', 'Mark Anthony', 'Placido', 'Sr.', 'Benny', '19 G Dona yayang Street Libis', '09953242510', 'montano.ma.bsinfotech@gmail.com', '135,000 to 250,000', 'High School/Junior High School', 'rs', 'fsdg', 'gdfg', 'With Honors', 99.00, 2025, 'Graduate', 'erasds', 'dfgdf', 'dasd', 'gsdgds', 99.25, 2025, 'Home Economics (HE)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, '', '', '', '', '', '', '', '', '', '', '', '', '', 0, '', 1, '2025-09-14', 1),
+(310, '2025100204_1by1_2025.jpg', 0, 'Graduate', 'Foreign Student', 'Master Degree Graduate', '15', '24', '39', 'Fifth Year', 'San Jose', 'Dhani', 'J', '', 'Dhani', '170', '60', '12345678', 0, 0, 0, '', '', '2000-06-26', 25, 'gvdsg', 'fsdf', 'HONG KONG', 'Islam', 'Single', 'Tao\'t', '4567890', 'dhanisanjose@gmail.com', 'fsdfgdrfhfgjfg', 'Balimbingan (Pob.)', 'khjldsafas', 'Region IV-A (CALABARZON)', 'Laguna', 'Lumban', 'bhsgvzjnckz', 0, 'fsdfgdrfhfgjfg', 'Balimbingan (Pob.)', 'khjldsafas', 'Region IV-A (CALABARZON)', 'Laguna', 'Lumban', 'bhsgvzjnckz', 0, 1, '', '', '', '', '', 0, '', '', '', '', '', '', '', '', '', '', 1, '', '', '', '', '', 0, '', '', '', '', '', '', '', '', '', '', 'Mother', 'dsgsd', 'gsdgsd', 'gdfjghkiju', 'Jr.', 'fsdgsdgsd', 'fsdhfgj', 'safasf', 'hrfthsdgas', '80,000 and below', 'Undergraduate', 'gfdhfg', 'gsdgsdg', 'fsafas', 'gasdgsa', 99.99, 2025, 'Undergraduate', 'hfkmghjdfg', 'asfasf', 'dasfsafas', 'dhdfh', 99.99, 2025, 'Accountancy, Business and Management (ABM)', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, '', '', '', '', '', '', '', '', '', '', '', '', '', 0, '', 1, '2025-09-14', 1);
 
 -- --------------------------------------------------------
 
@@ -1645,7 +1682,7 @@ CREATE TABLE `requirement_uploads` (
   `original_name` varchar(100) DEFAULT NULL,
   `remarks` varchar(255) DEFAULT NULL,
   `status` int(11) DEFAULT NULL,
-  `document_status` varchar(255) DEFAULT 'On process',
+  `document_status` varchar(255),
   `missing_documents` varchar(255) DEFAULT NULL,
   `registrar_status` int(11) DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
@@ -1668,26 +1705,40 @@ INSERT INTO `requirement_uploads` (`upload_id`, `requirements_id`, `person_id`, 
 (113, 4, 204, NULL, '2025100005_CertificateOfGraduatingClass_2025.pdf', 'Certifate_of_registration.pdf', 'Conflict of Lastname with birth certificate', 2, 'Program Closed', NULL, NULL, '2025-08-17 04:55:36', NULL),
 (114, 3, 204, NULL, '2025100005_GoodMoralCharacter_2025.pdf', 'Certifate_of_registration (1).pdf', 'Attachments were blurry', 2, NULL, NULL, NULL, '2025-08-17 04:55:38', NULL),
 (115, 5, 204, 0, '2025100005_VaccineCard_2025.png', 'Untitled design.png', NULL, 0, 'Program Closed', NULL, 0, '2025-08-18 15:09:57', NULL),
-(116, 1, 3, NULL, '2025100003_BirthCertificate_2025.pdf', 'Certifate_of_registration.pdf', 'Attachments were blurry', 1, 'Documents Verified & ECAT', NULL, 1, '2025-08-17 04:31:23', NULL),
-(118, 3, 3, NULL, '2025100003_GoodMoralCharacter_2025.pdf', 'Mark.pdf', NULL, 1, 'Documents Verified & ECAT', NULL, 1, '2025-08-17 04:31:23', NULL),
-(119, 4, 3, 1, '2025100003_CertificateOfGraduatingClass_2025.pdf', 'MONTAÃ?O, MARK ANTHONY.pdf', NULL, 0, 'Documents Verified & ECAT', NULL, 1, '2025-08-23 15:11:56', NULL),
-(120, 1, 2, NULL, '2025100002_BirthCertificate_2025.pdf', 'National_Skill_Registration_Program_Jobseeker_Registration_Form.pdf', NULL, 2, NULL, NULL, NULL, '2025-09-12 01:25:08', 61),
+(116, 1, 3, NULL, '2025100003_BirthCertificate_2025.pdf', 'Certifate_of_registration.pdf', 'Attachments were blurry', NULL, 'Documents Verified & ECAT', NULL, 1, '2025-08-17 04:31:23', NULL),
+(118, 3, 3, NULL, '2025100003_GoodMoralCharacter_2025.pdf', 'Mark.pdf', NULL, NULL, 'Documents Verified & ECAT', NULL, 1, '2025-08-17 04:31:23', NULL),
+(119, 4, 3, 1, '2025100003_CertificateOfGraduatingClass_2025.pdf', 'MONTAÃ?O, MARK ANTHONY.pdf', NULL, NULL, 'Documents Verified & ECAT', NULL, 1, '2025-08-23 15:11:56', NULL),
+(120, 1, 2, NULL, '2025100002_BirthCertificate_2025.pdf', 'National_Skill_Registration_Program_Jobseeker_Registration_Form.pdf', NULL, NULL, NULL, NULL, NULL, '2025-09-12 01:25:08', 61),
 (121, 1, 2, 1, '2025100002_BirthCertificate_2025.pdf', 'National_Skill_Registration_Program_Jobseeker_Registration_Form.pdf', 'Good Moral is outdated must be 2022', 0, 'On process', NULL, 1, '2025-09-12 01:25:08', 61),
-(126, 1, 1, NULL, '2025100001_BirthCertificate_2025.pdf', 'Certifate_of_registration (1).pdf', NULL, 1, 'Documents Verified & ECAT', NULL, 1, '2025-09-06 13:35:27', 61),
-(128, 2, 1, NULL, '2025100001_Form138_2025.pdf', 'Certifate_of_registration (1).pdf', NULL, 1, 'Documents Verified & ECAT', NULL, 1, '2025-09-06 13:35:27', 61),
-(130, 4, 1, NULL, '2025100001_CertificateOfGraduatingClass_2025.pdf', 'Recommendation-MIS-new-SA-7-2025.pdf', NULL, 1, 'Documents Verified & ECAT', NULL, 1, '2025-09-06 13:35:27', 61),
-(133, 3, 1, 1, '2025100001_GoodMoralCharacter_2025.jpg', 'Purple and White Boxes Work Schedule Planner.jpg', NULL, 1, 'Documents Verified & ECAT', NULL, 1, '2025-09-06 13:35:27', 61),
+(126, 1, 1, NULL, '2025100001_BirthCertificate_2025.pdf', 'Certifate_of_registration (1).pdf', NULL, 1, 'Documents Verified & ECAT', NULL, NULL, '2025-09-06 13:35:27', 61),
+(128, 2, 1, NULL, '2025100001_Form138_2025.pdf', 'Certifate_of_registration (1).pdf', NULL, 1, 'Documents Verified & ECAT', NULL, NULL, '2025-09-06 13:35:27', 61),
+(130, 4, 1, NULL, '2025100001_CertificateOfGraduatingClass_2025.pdf', 'Recommendation-MIS-new-SA-7-2025.pdf', NULL, 1, 'Documents Verified & ECAT', NULL, NULL, '2025-09-06 13:35:27', 61),
+(133, 3, 1, NULL, '2025100001_GoodMoralCharacter_2025.jpg', 'Purple and White Boxes Work Schedule Planner.jpg', NULL, 1, 'Documents Verified & ECAT', NULL, NULL, '2025-09-06 13:35:27', 61),
 (134, 1, 306, NULL, '2025100061_BirthCertificate_2025.png', '2.png', NULL, 1, NULL, NULL, NULL, '2025-09-06 19:29:09', 61),
 (135, 2, 306, NULL, '2025100061_Form138_2025.png', '3.png', NULL, 2, NULL, NULL, NULL, '2025-09-06 19:29:10', 61),
 (136, 3, 306, NULL, '2025100061_GoodMoralCharacter_2025.png', '4.png', NULL, 1, NULL, NULL, NULL, '2025-09-06 19:29:11', 61),
 (137, 4, 306, NULL, '2025100061_CertificateOfGraduatingClass_2025.png', '5.png', NULL, 2, NULL, NULL, NULL, '2025-09-06 19:29:12', 61),
 (138, 5, 306, 1, '2025100061_VaccineCard_2025.png', '4.png', NULL, NULL, 'Documents Verified & ECAT', NULL, 1, '2025-09-06 19:29:05', 61),
 (139, 5, 1, NULL, '2025100001_VaccineCard_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 1, NULL, NULL, NULL, '2025-09-08 09:40:09', 61),
-(140, 1, 307, NULL, '2025100201_BirthCertificate_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 1, 'Documents Verified & ECAT', '[\"BirthCertificate\",\"Form138\"]', 1, '2025-09-12 14:39:46', NULL),
-(141, 2, 307, NULL, '2025100201_Form138_2025.jpg', 'Purple and White Boxes Work Schedule Planner.jpg', NULL, 1, 'Documents Verified & ECAT', '[\"BirthCertificate\",\"Form138\"]', 1, '2025-09-12 14:39:46', NULL),
-(142, 3, 307, NULL, '2025100201_GoodMoralCharacter_2025.jpg', 'Purple and White Boxes Work Schedule Planner (1).jpg', NULL, 1, 'Documents Verified & ECAT', '[\"BirthCertificate\",\"Form138\"]', 1, '2025-09-12 14:39:46', NULL),
-(143, 4, 307, NULL, '2025100201_CertificateOfGraduatingClass_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 1, 'Documents Verified & ECAT', '[\"BirthCertificate\",\"Form138\"]', 1, '2025-09-12 14:39:46', NULL),
-(144, 5, 307, 0, '2025100201_VaccineCard_2025.pdf', 'Certifate_of_registration.pdf', NULL, NULL, 'Documents Verified & ECAT', '[\"BirthCertificate\",\"Form138\"]', 0, '2025-09-12 14:39:46', NULL);
+(140, 1, 307, NULL, '2025100201_BirthCertificate_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 1, 'Documents Verified & ECAT', '[]', 1, '2025-09-12 14:39:46', NULL),
+(141, 2, 307, NULL, '2025100201_Form138_2025.jpg', 'Purple and White Boxes Work Schedule Planner.jpg', NULL, 1, 'Documents Verified & ECAT', '[]', 1, '2025-09-12 14:39:46', NULL),
+(142, 3, 307, NULL, '2025100201_GoodMoralCharacter_2025.jpg', 'Purple and White Boxes Work Schedule Planner (1).jpg', NULL, 1, 'Documents Verified & ECAT', '[]', 1, '2025-09-12 14:39:46', NULL),
+(143, 4, 307, NULL, '2025100201_CertificateOfGraduatingClass_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 1, 'Documents Verified & ECAT', '[]', 1, '2025-09-12 14:39:46', NULL),
+(144, 5, 307, 0, '2025100201_VaccineCard_2025.pdf', 'Certifate_of_registration.pdf', NULL, NULL, 'Documents Verified & ECAT', '[]', 1, '2025-09-12 14:39:46', NULL),
+(146, 2, 309, 1, '2025100203_Form138_2025.jpg', 'Purple and White Boxes Work Schedule Planner (1).jpg', '75% OF ATTENDANCE IS NEEDED FOR TRANSFEREE', 1, 'Documents Verified & ECAT', '[]', 1, '2025-09-14 19:39:33', 61),
+(147, 4, 309, 1, '2025100203_CertificateOfGraduatingClass_2025.jpg', 'resize-17567036981757482186PurpleandWhiteBoxesWorkSchedulePlanner.jpg', 'Birth Certificate with Sarical Surname', 2, 'Documents Verified & ECAT', '[]', 1, '2025-09-14 19:39:38', 61),
+(149, 3, 309, 1, '2025100203_GoodMoralCharacter_2025.pdf', 'Certifate_of_registration (2).pdf', 'Birth Certificate with Sarical Surname', 1, 'Documents Verified & ECAT', '[]', 1, '2025-09-14 19:39:53', 61),
+(150, 1, 310, 1, '2025100204_BirthCertificate_2025.pdf', 'Certifate_of_registration (2).pdf', 'Attachments were blurry', 1, 'Disapproved', '[\"BirthCertificate\",\"Form138\",\"GoodMoralCharacter\",\"CertificateOfGraduatingClass\",\"VaccineCard\"]', 1, '2025-09-15 01:37:52', 61),
+(151, 2, 310, 1, '2025100204_Form138_2025.jpg', 'my formal pic.jpg', 'Attachments were blurry', 1, 'Disapproved', '[\"BirthCertificate\",\"Form138\",\"GoodMoralCharacter\",\"CertificateOfGraduatingClass\",\"VaccineCard\"]', 1, '2025-09-15 01:37:55', 61),
+(152, 3, 310, 1, '2025100204_GoodMoralCharacter_2025.jpg', 'Purple and White Boxes Work Schedule Planner (1).jpg', NULL, 1, 'Disapproved', '[\"BirthCertificate\",\"Form138\",\"GoodMoralCharacter\",\"CertificateOfGraduatingClass\",\"VaccineCard\"]', 1, '2025-09-15 01:37:58', 61),
+(153, 4, 310, 1, '2025100204_CertificateOfGraduatingClass_2025.jpeg', '1234.jpeg', NULL, 1, 'Disapproved', '[\"BirthCertificate\",\"Form138\",\"GoodMoralCharacter\",\"CertificateOfGraduatingClass\",\"VaccineCard\"]', 1, '2025-09-15 01:38:01', 61),
+(154, 5, 310, 1, '2025100204_VaccineCard_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 1, 'Documents Verified & ECAT', '[\"BirthCertificate\",\"Form138\",\"GoodMoralCharacter\",\"CertificateOfGraduatingClass\",\"VaccineCard\"]', 1, '2025-09-15 01:38:05', 61),
+(156, 2, 61, NULL, '2025100061_Form138_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 1, 'Documents Verified & ECAT', NULL, NULL, '2025-09-16 01:16:34', 61),
+(157, 3, 61, NULL, '2025100061_GoodMoralCharacter_2025.jpg', 'Purple and White Boxes Work Schedule Planner.jpg', NULL, 2, 'Documents Verified & ECAT', NULL, NULL, '2025-09-16 01:26:34', 61),
+(158, 4, 61, NULL, '2025100061_CertificateOfGraduatingClass_2025.pdf', 'MONTAÃ?O.pdf', NULL, 2, 'Documents Verified & ECAT', NULL, NULL, '2025-09-16 01:26:48', 61),
+(159, 1, 61, NULL, '2025100061_BirthCertificate_2025.pdf', 'Certifate_of_registration (2).pdf', NULL, 0, 'Documents Verified & ECAT', NULL, NULL, '2025-09-16 01:27:56', 61),
+(160, 1, 309, NULL, '2025100203_BirthCertificate_2025.jpg', 'resize-17567036981757482186PurpleandWhiteBoxesWorkSchedulePlanner.jpg', 'Have failing Grades', 0, 'Documents Verified & ECAT', NULL, NULL, '2025-09-16 01:29:50', 61),
+(161, 5, 61, NULL, '2025100061_VaccineCard_2025.jpg', 'my formal pic.jpg', '', 0, 'On process', NULL, NULL, '2025-09-16 01:31:17', NULL);
 
 -- --------------------------------------------------------
 
@@ -1910,7 +1961,9 @@ INSERT INTO `user_accounts` (`user_id`, `person_id`, `email`, `password`, `role`
 (199, 199, 'user199@example.com', '$2b$10$1z0TPyKFo6qtCrVAaA1D4e3qANATLI.pyTLqZinmmT8hQy9jx7fZC', 'applicant', 1),
 (200, 200, 'user200@example.com', '$2b$10$1z0TPyKFo6qtCrVAaA1D4e3qANATLI.pyTLqZinmmT8hQy9jx7fZC', 'applicant', 1),
 (201, 307, 'april@gmail.com', '$2b$10$d7CEzIRBIh4nru12l4jVJuKgBSM6cjUi3PH2oPytpHJo1ZkW8gDye', 'applicant', NULL),
-(202, 308, 'arden@gmail.com', '$2b$10$DdYQYpkHqkZZiGSJ9ibH/.9r7iGcHbqHCdS2CkTElr/ju7lrI7RTa', 'applicant', NULL);
+(202, 308, 'arden@gmail.com', '$2b$10$DdYQYpkHqkZZiGSJ9ibH/.9r7iGcHbqHCdS2CkTElr/ju7lrI7RTa', 'applicant', NULL),
+(203, 309, 'gennyciruela@gmail.com', '$2b$10$XcjXyfVLnjdNZsoHyj0q3eHBi/Q.h96j29q1/wek26muOoxR3U2oG', 'applicant', NULL),
+(204, 310, 'dhanisanjose@gmail.com', '$2b$10$oXmyhlWMTYPOzkmNAl3aK.Ij3UYOepi789itwwQNwgru7EOC2RmtC', 'applicant', NULL);
 
 --
 -- Indexes for dumped tables
@@ -1929,12 +1982,6 @@ ALTER TABLE `admission_exam`
 ALTER TABLE `applicant_numbering_table`
   ADD PRIMARY KEY (`applicant_number`),
   ADD UNIQUE KEY `person_id` (`person_id`);
-
---
--- Indexes for table `college_approval`
---
-ALTER TABLE `college_approval`
-  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `email_templates`
@@ -2019,13 +2066,7 @@ ALTER TABLE `user_accounts`
 -- AUTO_INCREMENT for table `admission_exam`
 --
 ALTER TABLE `admission_exam`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3101;
-
---
--- AUTO_INCREMENT for table `college_approval`
---
-ALTER TABLE `college_approval`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3130;
 
 --
 -- AUTO_INCREMENT for table `email_templates`
@@ -2043,7 +2084,7 @@ ALTER TABLE `entrance_exam_schedule`
 -- AUTO_INCREMENT for table `exam_applicants`
 --
 ALTER TABLE `exam_applicants`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=320;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=322;
 
 --
 -- AUTO_INCREMENT for table `faculty_evaluation_table`
@@ -2055,7 +2096,7 @@ ALTER TABLE `faculty_evaluation_table`
 -- AUTO_INCREMENT for table `interview_applicants`
 --
 ALTER TABLE `interview_applicants`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=53;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=55;
 
 --
 -- AUTO_INCREMENT for table `interview_exam_schedule`
@@ -2067,19 +2108,19 @@ ALTER TABLE `interview_exam_schedule`
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=138;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=195;
 
 --
 -- AUTO_INCREMENT for table `person_status_table`
 --
 ALTER TABLE `person_status_table`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1604;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1606;
 
 --
 -- AUTO_INCREMENT for table `person_table`
 --
 ALTER TABLE `person_table`
-  MODIFY `person_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=309;
+  MODIFY `person_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=311;
 
 --
 -- AUTO_INCREMENT for table `requirements_table`
@@ -2091,13 +2132,13 @@ ALTER TABLE `requirements_table`
 -- AUTO_INCREMENT for table `requirement_uploads`
 --
 ALTER TABLE `requirement_uploads`
-  MODIFY `upload_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=145;
+  MODIFY `upload_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=162;
 
 --
 -- AUTO_INCREMENT for table `user_accounts`
 --
 ALTER TABLE `user_accounts`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=203;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=205;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

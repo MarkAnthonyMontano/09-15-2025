@@ -29,6 +29,7 @@ import RecordVoiceOverIcon from "@mui/icons-material/RecordVoiceOver";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import io from 'socket.io-client';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
+import { Snackbar, Alert } from "@mui/material";
 
 const vaccineDoc = { label: 'Copy of Vaccine Card (1st and 2nd Dose)', key: 'VaccineCard' };
 
@@ -136,8 +137,20 @@ const remarksOptions = [
 const MedicalClearance = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const [activeStep, setActiveStep] = useState(6);
+    const [activeStep, setActiveStep] = useState(5);
     const [clickedSteps, setClickedSteps] = useState(Array(tabs.length).fill(false));
+
+
+    const [snackbar, setSnackbar] = useState({
+        open: false,
+        message: "",
+        severity: "success",
+    });
+
+
+    const showSnackbar = (message, severity = "success") => {
+        setSnackbar({ open: true, message, severity });
+    };
 
     const [explicitSelection, setExplicitSelection] = useState(false);
 
@@ -194,6 +207,8 @@ const MedicalClearance = () => {
     const [editingRemarkId, setEditingRemarkId] = useState(null);
     const [notifications, setNotifications] = useState([]);
     const [showNotifications, setShowNotifications] = useState(false);
+    const [newRemarkMode, setNewRemarkMode] = useState({}); // { [upload_id]: true|false }
+
 
     useEffect(() => {
         if (editingRemarkId !== null) {
@@ -350,23 +365,23 @@ const MedicalClearance = () => {
 
 
 
-const fetchPersonData = async (personID) => {
-  if (!personID || personID === "undefined") {
-    console.warn("Invalid personID for person data:", personID);
-    return;
-  }
-  try {
-    const res = await axios.get(`http://localhost:5000/api/person_with_applicant/${personID}`);
-    const safePerson = {
-      ...res.data,
-      document_status: res.data.document_status ?? "On process",  // ✅ fixed
+    const fetchPersonData = async (personID) => {
+        if (!personID || personID === "undefined") {
+            console.warn("Invalid personID for person data:", personID);
+            return;
+        }
+        try {
+            const res = await axios.get(`http://localhost:5000/api/person_with_applicant/${personID}`);
+            const safePerson = {
+                ...res.data,
+                document_status: res.data.document_status ?? "",  // ✅ fixed
+            };
+            setPerson(safePerson);   // ✅ only update person
+            // ❌ don't call setSelectedPerson here (good that you removed it)
+        } catch (error) {
+            console.error("❌ Failed to fetch person data:", error?.response?.data || error.message);
+        }
     };
-    setPerson(safePerson);   // ✅ only update person
-    // ❌ don't call setSelectedPerson here (good that you removed it)
-  } catch (error) {
-    console.error("❌ Failed to fetch person data:", error?.response?.data || error.message);
-  }
-};
 
 
     useEffect(() => {
@@ -386,12 +401,13 @@ const fetchPersonData = async (personID) => {
         }
     };
 
+    // ✅ STATUS CHANGE
     const handleStatusChange = async (uploadId, remarkValue) => {
         const remarks = remarksMap[uploadId] || "";
 
         try {
             await axios.put(`http://localhost:5000/uploads/vaccine-status/${uploadId}`, {
-                status: Number(remarkValue), // ✅ send as number
+                status: Number(remarkValue),
                 remarks,
                 user_id: userID,
             });
@@ -408,46 +424,42 @@ const fetchPersonData = async (personID) => {
                 await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
             }
             setEditingRemarkId(null);
+
+            showSnackbar("✅ Updated successfully!", "success");
         } catch (err) {
             console.error("Error updating Status:", err);
+            showSnackbar("❌ Something went wrong.", "error");
         }
     };
 
+  // ✅ FIXED: Upload Vaccine Card (Admin)
+const handleUploadSubmit = async () => {
+    if (!selectedFiles.file || !selectedPerson?.person_id) {
+        showSnackbar("⚠️ Please select a file and a person first.", "warning");
+        return;
+    }
 
+    try {
+        const formData = new FormData();
+        formData.append("file", selectedFiles.file);
+        formData.append("person_id", selectedPerson.person_id);
+        formData.append("remarks", selectedFiles.remarks || "");
 
-    const handleUploadSubmit = async () => {
-        if (!selectedFiles.requirements_id || !selectedPerson?.person_id) {
-            alert("Please select a document type.");
-            return;
+        await axios.post("http://localhost:5000/api/upload/vaccine", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        showSnackbar("✅ Vaccine Card uploaded successfully!", "success");
+        setSelectedFiles({});
+
+        if (selectedPerson?.applicant_number) {
+            await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
         }
-
-        // If remarks is chosen but no file selected
-        if (selectedFiles.remarks && !selectedFiles.file) {
-            alert("Please select a file for the chosen remarks.");
-            return;
-        }
-
-        try {
-            const formData = new FormData();
-            if (selectedFiles.file) formData.append("file", selectedFiles.file);
-            formData.append("requirements_id", selectedFiles.requirements_id);
-            formData.append("person_id", selectedPerson.person_id);
-            formData.append("remarks", selectedFiles.remarks || "");
-
-            await axios.post("http://localhost:5000/api/upload", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
-            });
-
-            alert("✅ Upload successful!");
-            setSelectedFiles({});
-            if (selectedPerson?.applicant_number) {
-                fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
-            }
-        } catch (error) {
-            console.error("Upload failed:", error);
-            alert("❌ Upload failed.");
-        }
-    };
+    } catch (error) {
+        console.error("Upload failed:", error);
+        showSnackbar("❌ Upload failed.", "error");
+    }
+};
 
     const handleDelete = async (uploadId) => {
         try {
@@ -457,61 +469,68 @@ const fetchPersonData = async (personID) => {
                 fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
             }
 
-            // Cleanup local state
             setSelectedFiles((prev) => {
                 const updated = { ...prev };
                 delete updated[vaccineDoc.key];
                 return updated;
             });
 
+            showSnackbar("✅ Deleted successfully!", "success");
         } catch (err) {
             console.error("Delete error:", err);
-            alert("Failed to delete. Please try again.");
+            showSnackbar("❌ Failed to delete. Please try again.", "error");
         }
     };
 
 
-   const handleChange = async (e) => {
-  const { name, value } = e.target;
-  if (name !== "document_status") return;
+    // ✅ DOCUMENT STATUS CHANGE
+    const handleChange = async (e) => {
+        const { name, value } = e.target;
+        if (name !== "document_status") return;
 
-  const newValue = value || "";
-  setPerson(prev => ({ ...prev, document_status: newValue }));
+        const newValue = value || "";
+        setPerson(prev => ({ ...prev, document_status: newValue }));
 
-  try {
-    const vaccineUpload = uploads.find(u =>
-      u.file_path?.toLowerCase().includes("vaccine") ||
-      u.original_name?.toLowerCase().includes("vaccine")
-    );
+        try {
+            const vaccineUpload = uploads.find(u =>
+                u.file_path?.toLowerCase().includes("vaccine") ||
+                u.original_name?.toLowerCase().includes("vaccine")
+            );
 
-    if (vaccineUpload) {
-      await axios.put(
-        `http://localhost:5000/uploads/vaccine-status/${vaccineUpload.upload_id}`,
-        {
-          document_status: newValue,   // ✅ send exact
-          user_id: userID,
-          status: vaccineUpload.status || 0,
-          remarks: vaccineUpload.remarks || ""
+            if (vaccineUpload) {
+                await axios.put(
+                    `http://localhost:5000/uploads/vaccine-status/${vaccineUpload.upload_id}`,
+                    {
+                        document_status: newValue,
+                        user_id: userID,
+                        status: vaccineUpload.status || 0,
+                        remarks: vaccineUpload.remarks || ""
+                    }
+                );
+            }
+
+            if (selectedPerson?.person_id) {
+                await fetchPersonData(selectedPerson.person_id);
+            }
+            if (selectedPerson?.applicant_number) {
+                await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+            }
+
+            showSnackbar("✅ Updated successfully!", "success");
+        } catch (err) {
+            console.error("❌ Failed to update vaccine document_status:", err);
+            showSnackbar("❌ Something went wrong.", "error");
         }
-      );
-    }
+    };
 
-    if (selectedPerson?.person_id) {
-      await fetchPersonData(selectedPerson.person_id);
-    }
-    if (selectedPerson?.applicant_number) {
-      await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
-    }
-  } catch (err) {
-    console.error("❌ Failed to update vaccine document_status:", err);
-  }
-};
 
 
     const renderRow = (doc) => {
         const uploaded = uploads.find((u) =>
             u.description.toLowerCase().includes(doc.label.toLowerCase())
         );
+
+        const uploadId = uploaded?.upload_id;
 
         const buttonStyle = {
             minWidth: 120,
@@ -521,114 +540,203 @@ const fetchPersonData = async (personID) => {
             textTransform: 'none',
         };
 
-        const [newRemarkMode, setNewRemarkMode] = useState({}); // { [upload_id]: true|false }
-
-        const handleSaveRemarks = async (uploadId) => {
-            const newRemark = remarksMap[uploadId];
+        // local save handler (rename to avoid shadowing top-level handler)
+        // ✅ REMARKS SAVE inside renderRow
+        const handleSaveRowRemarks = async (id) => {
+            const newRemark = (remarksMap[id] ?? "").trim();
+            if (!newRemark || newRemark === "__NEW__" || newRemark === "New Remarks") {
+                setEditingRemarkId(null);
+                setNewRemarkMode((prev) => ({ ...prev, [id]: false }));
+                return;
+            }
 
             try {
-                await axios.put(`http://localhost:5000/uploads/vaccine-status/${uploadId}`, {
+                await axios.put(`http://localhost:5000/uploads/remarks/${id}`, {
                     remarks: newRemark,
-                    status: uploads.find((u) => u.upload_id === uploadId)?.status || "0",
-                    user_id: userID,   // 👈 add this
+                    status: uploads.find((u) => u.upload_id === id)?.status || "0",
+                    user_id: userID,
                 });
 
                 if (selectedPerson?.applicant_number) {
                     await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
                 }
 
-                setTimeout(() => {
-                    setEditingRemarkId(null);
-                }, 100);
+                showSnackbar("✅ Updated successfully!", "success");
             } catch (err) {
                 console.error("Failed to save remarks:", err);
+                showSnackbar("❌ Something went wrong.", "error");
+            } finally {
+                setEditingRemarkId(null);
+                setNewRemarkMode((prev) => ({ ...prev, [id]: false }));
             }
         };
-
-        // 🔒 Disable right-click
-        document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-        // 🔒 Block DevTools shortcuts + Ctrl+P silently
-        document.addEventListener('keydown', (e) => {
-            const isBlockedKey =
-                e.key === 'F12' || // DevTools
-                e.key === 'F11' || // Fullscreen
-                (e.ctrlKey && e.shiftKey && (e.key.toLowerCase() === 'i' || e.key.toLowerCase() === 'j')) || // Ctrl+Shift+I/J
-                (e.ctrlKey && e.key.toLowerCase() === 'u') || // Ctrl+U (View Source)
-                (e.ctrlKey && e.key.toLowerCase() === 'p');   // Ctrl+P (Print)
-
-            if (isBlockedKey) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-        });
-
 
 
         return (
             <TableRow key={doc.key}>
                 <TableCell sx={{ fontWeight: 'bold', width: '20%', border: "1px solid maroon" }}>{doc.label}</TableCell>
                 <TableCell sx={{ width: '20%', border: "1px solid maroon" }}>
-                    {editingRemarkId === uploaded?.upload_id ? (
-                        newRemarkMode[uploaded.upload_id] ? (
-                            // === Free-text editor mode ===
+                    {uploadId && editingRemarkId === uploadId ? (
+                        newRemarkMode[uploadId] ? (
+                            // free-text mode
                             <TextField
                                 size="small"
                                 fullWidth
                                 autoFocus
                                 placeholder="Enter custom remark"
-                                value={remarksMap[uploaded.upload_id] || ""}
+                                value={remarksMap[uploadId] ?? ""}
                                 onChange={(e) =>
-                                    setRemarksMap((prev) => ({
-                                        ...prev,
-                                        [uploaded.upload_id]: e.target.value,
-                                    }))
+                                    setRemarksMap((prev) => ({ ...prev, [uploadId]: e.target.value }))
                                 }
                                 onBlur={async () => {
-                                    const finalRemark = (remarksMap[uploaded.upload_id] || "").trim();
+                                    const finalRemark = (remarksMap[uploadId] || "").trim();
                                     if (finalRemark) {
-                                        await handleSaveRemarks(uploaded.upload_id);
+                                        try {
+                                            const isVaccine =
+                                                uploaded?.file_path?.toLowerCase().includes("vaccine") ||
+                                                uploaded?.original_name?.toLowerCase().includes("vaccine");
+
+                                            const endpoint = isVaccine
+                                                ? `http://localhost:5000/uploads/vaccine-status/${uploadId}`
+                                                : `http://localhost:5000/uploads/remarks/${uploadId}`;
+
+                                            const payload = isVaccine
+                                                ? {
+                                                    status: Number(uploaded?.status || 0),
+                                                    remarks: finalRemark,
+                                                    document_status: person.document_status || null,
+                                                    user_id: userID,
+                                                }
+                                                : {
+                                                    remarks: finalRemark,
+                                                    status: Number(uploaded?.status || 0),
+                                                    user_id: userID,
+                                                };
+
+                                            await axios.put(endpoint, payload);
+
+                                            // optimistic update local state
+                                            setUploads((prev) =>
+                                                prev.map((u) =>
+                                                    u.upload_id === uploadId ? { ...u, remarks: finalRemark } : u
+                                                )
+                                            );
+
+                                            if (selectedPerson?.applicant_number) {
+                                                await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+                                            }
+                                        } catch (err) {
+                                            console.error("Failed to save remarks:", err);
+                                        }
                                     }
-                                    setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: false }));
+
+                                    setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
+                                    setEditingRemarkId(null);
                                 }}
                                 onKeyDown={async (e) => {
                                     if (e.key === "Enter") {
                                         e.preventDefault();
-                                        const finalRemark = (remarksMap[uploaded.upload_id] || "").trim();
+                                        const finalRemark = (remarksMap[uploadId] || "").trim();
                                         if (finalRemark) {
-                                            await handleSaveRemarks(uploaded.upload_id);
+                                            try {
+                                                const isVaccine =
+                                                    uploaded?.file_path?.toLowerCase().includes("vaccine") ||
+                                                    uploaded?.original_name?.toLowerCase().includes("vaccine");
+
+                                                const endpoint = isVaccine
+                                                    ? `http://localhost:5000/uploads/vaccine-status/${uploadId}`
+                                                    : `http://localhost:5000/uploads/remarks/${uploadId}`;
+
+                                                const payload = isVaccine
+                                                    ? {
+                                                        status: Number(uploaded?.status || 0),
+                                                        remarks: finalRemark,
+                                                        document_status: person.document_status || null,
+                                                        user_id: userID,
+                                                    }
+                                                    : {
+                                                        remarks: finalRemark,
+                                                        status: Number(uploaded?.status || 0),
+                                                        user_id: userID,
+                                                    };
+
+                                                await axios.put(endpoint, payload);
+
+                                                setUploads((prev) =>
+                                                    prev.map((u) =>
+                                                        u.upload_id === uploadId ? { ...u, remarks: finalRemark } : u
+                                                    )
+                                                );
+
+                                                if (selectedPerson?.applicant_number) {
+                                                    await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+                                                }
+                                            } catch (err) {
+                                                console.error("Failed to save remarks:", err);
+                                            }
                                         }
-                                        setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: false }));
+
+                                        setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
+                                        setEditingRemarkId(null);
                                     }
                                 }}
                             />
                         ) : (
-                            // === Predefined dropdown mode ===
+                            // preset dropdown mode
                             <TextField
                                 select
                                 size="small"
                                 fullWidth
                                 autoFocus
-                                value={remarksMap[uploaded.upload_id] ?? uploaded?.remarks ?? ""}
+                                value={remarksMap[uploadId] ?? uploaded?.remarks ?? ""}
                                 onChange={async (e) => {
                                     const value = e.target.value;
                                     if (value === "__NEW__") {
-                                        // Switch to text mode; don't store the marker
-                                        setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: true }));
-                                        // If there was a previous preset value, keep it until they type
-                                        setRemarksMap((prev) => ({
-                                            ...prev,
-                                            [uploaded.upload_id]: (prev[uploaded.upload_id] ?? uploaded?.remarks ?? "")
-                                        }));
+                                        setNewRemarkMode((prev) => ({ ...prev, [uploadId]: true }));
                                         return;
                                     }
-                                    // Normal preset value → save immediately
-                                    setRemarksMap((prev) => ({ ...prev, [uploaded.upload_id]: value }));
-                                    await handleSaveRemarks(uploaded.upload_id);
+
+                                    setRemarksMap((prev) => ({ ...prev, [uploadId]: value }));
+
+                                    try {
+                                        const isVaccine =
+                                            uploaded?.file_path?.toLowerCase().includes("vaccine") ||
+                                            uploaded?.original_name?.toLowerCase().includes("vaccine");
+
+                                        const endpoint = isVaccine
+                                            ? `http://localhost:5000/uploads/vaccine-status/${uploadId}`
+                                            : `http://localhost:5000/uploads/remarks/${uploadId}`;
+
+                                        const payload = isVaccine
+                                            ? {
+                                                status: Number(uploaded?.status || 0),
+                                                remarks: value,
+                                                document_status: person.document_status || null,
+                                                user_id: userID,
+                                            }
+                                            : {
+                                                remarks: value,
+                                                status: Number(uploaded?.status || 0),
+                                                user_id: userID,
+                                            };
+
+                                        await axios.put(endpoint, payload);
+
+                                        // optimistic local update
+                                        setUploads((prev) =>
+                                            prev.map((u) => (u.upload_id === uploadId ? { ...u, remarks: value } : u))
+                                        );
+
+                                        if (selectedPerson?.applicant_number) {
+                                            await fetchUploadsByApplicantNumber(selectedPerson.applicant_number);
+                                        }
+                                    } catch (err) {
+                                        console.error("Failed to save remarks:", err);
+                                    } finally {
+                                        setEditingRemarkId(null);
+                                    }
                                 }}
-                                SelectProps={{
-                                    MenuProps: { PaperProps: { style: { maxHeight: 200 } } },
-                                }}
+                                SelectProps={{ MenuProps: { PaperProps: { style: { maxHeight: 200 } } } }}
                             >
                                 <MenuItem value="">
                                     <em>Select Remarks</em>
@@ -638,23 +746,22 @@ const fetchPersonData = async (personID) => {
                                         {option}
                                     </MenuItem>
                                 ))}
-                                {/* Trigger for custom text */}
                                 <MenuItem value="__NEW__">New Remarks</MenuItem>
                             </TextField>
                         )
                     ) : (
-                        // === Display mode ===
                         <Box
                             onClick={() => {
-                                setEditingRemarkId(uploaded.upload_id);
-                                setNewRemarkMode((prev) => ({ ...prev, [uploaded.upload_id]: false }));
+                                if (!uploadId) return; // guard: don't open editor if no upload
+                                setEditingRemarkId(uploadId);
+                                setNewRemarkMode((prev) => ({ ...prev, [uploadId]: false }));
                                 setRemarksMap((prev) => ({
                                     ...prev,
-                                    [uploaded.upload_id]: uploaded?.remarks || "",
+                                    [uploadId]: uploaded?.remarks ?? "",
                                 }));
                             }}
                             sx={{
-                                cursor: "pointer",
+                                cursor: uploadId ? "pointer" : "default",
                                 fontStyle: uploaded?.remarks ? "normal" : "italic",
                                 color: uploaded?.remarks ? "inherit" : "#888",
                                 minHeight: "40px",
@@ -667,6 +774,8 @@ const fetchPersonData = async (personID) => {
                         </Box>
                     )}
                 </TableCell>
+
+
 
 
 
@@ -985,6 +1094,11 @@ const fetchPersonData = async (personID) => {
                                     <MenuItem value="Disapproved">Disapproved</MenuItem>
                                     <MenuItem value="Program Closed">Program Closed</MenuItem>
                                 </TextField>
+                                {uploads[0]?.evaluator_email && (
+                                    <Typography variant="caption" sx={{ marginLeft: 1 }}>
+                                        Updated by: {uploads[0].evaluator_email}
+                                    </Typography>
+                                )}
                             </Box>
 
 
@@ -1161,6 +1275,20 @@ const fetchPersonData = async (personID) => {
                         </Table>
                     </TableContainer>
 
+                    <Snackbar
+                        open={snackbar.open}
+                        autoHideDuration={3000}
+                        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+                        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+                    >
+                        <Alert
+                            onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+                            severity={snackbar.severity}
+                            sx={{ width: "100%" }}
+                        >
+                            {snackbar.message}
+                        </Alert>
+                    </Snackbar>
 
 
 

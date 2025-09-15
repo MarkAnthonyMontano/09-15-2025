@@ -419,17 +419,17 @@ const SideBar = ({ setIsAuthenticated }) => {
                 </span>
               </li>
             </Link>
-            <Link to="/faculty_schedule">
+            <Link to="/faculty_evaluation">
               <li
                 className={`w-full flex items-center border border-maroon-500 px-2 rounded m-2 mx-0 button-hover ${
-                  location.pathname === "/faculty_schedule"
+                  location.pathname === "/faculty_evaluation"
                     ? "bg-maroon-500 text-white"
                     : ""
                 }`}
               >
                 <Business />
                 <span className="pl-4 p-2 px-0 pointer-events-none">
-                  Schedule
+                  Faculty Evaluation
                 </span>
               </li>
             </Link>
